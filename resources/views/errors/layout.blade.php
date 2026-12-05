@@ -2,9 +2,15 @@
     errors/layout.blade.php — shared look for error pages (404, 403, 419, 429,
     500, 503). Kept simple on purpose: it uses config('app.name') instead of
     database settings, so it still works when the database is the problem.
+    Under /ar the texts are Arabic (the locale is set in bootstrap/app.php).
 --}}
+@php
+    $locale = app()->getLocale();
+    $dir = config("locales.{$locale}.dir", 'ltr');
+    $home = $locale === \App\Support\Locales::default() ? url('/') : url('/'.$locale);
+@endphp
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-theme-default="system">
+<html lang="{{ $locale }}" dir="{{ $dir }}" data-theme="dark" data-theme-default="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +25,7 @@
   </head>
   <body class="admin admin--auth">
     <main class="auth-card error-card">
-      <a class="auth-brand" href="{{ url('/') }}">
+      <a class="auth-brand" href="{{ $home }}">
         <img src="{{ asset('assets/brand/rakiza-mark.png') }}" alt="" width="52" height="52" />
         <span>{{ config('app.name') }}</span>
       </a>
@@ -27,8 +33,8 @@
       <h1 class="auth-title">@yield('title')</h1>
       <p class="auth-intro">@yield('message')</p>
       <div class="form-row">
-        <a class="btn btn--primary" href="{{ url('/') }}">Go to the home page</a>
-        <a class="btn btn--ghost" href="javascript:history.back()">Go back</a>
+        <a class="btn btn--primary" href="{{ $home }}">{{ __('Go to the home page') }}</a>
+        <a class="btn btn--ghost" href="javascript:history.back()">{{ __('Go back') }}</a>
       </div>
     </main>
   </body>

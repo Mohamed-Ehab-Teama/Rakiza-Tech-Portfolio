@@ -88,7 +88,7 @@ class HomeController extends Controller
                 'title' => $p->title,
                 'stack' => implode(' · ', $p->tags ?? []),
                 'year' => $p->year ? (string) $p->year : '',
-                'url' => route('projects.show', $p),
+                'url' => localized_route('projects.show', $p),
             ])->values(),
             'services' => $services->map(fn (Service $s) => [
                 'name' => $s->title,

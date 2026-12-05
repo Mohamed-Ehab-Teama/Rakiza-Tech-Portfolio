@@ -49,11 +49,13 @@ class TestimonialController extends ResourceController
                 'rules' => ['required', 'string', 'max:120'],
             ],
             'role' => [
+                'translatable' => true,
                 'section' => 'Who said it', 'label' => 'Job title', 'type' => 'text', 'width' => 'quarter',
                 'rules' => ['nullable', 'string', 'max:80'],
                 'help' => 'E.g. "Owner".',
             ],
             'company' => [
+                'translatable' => true,
                 'section' => 'Who said it', 'label' => 'Company', 'type' => 'text', 'width' => 'quarter',
                 'rules' => ['nullable', 'string', 'max:120'],
             ],
@@ -64,6 +66,7 @@ class TestimonialController extends ResourceController
                 'help' => 'Optional, square works best. Without one, their initials are shown.',
             ],
             'quote' => [
+                'translatable' => true,
                 'section' => 'What they said', 'label' => 'Quote', 'type' => 'textarea',
                 'rules' => ['required', 'string', 'min:10', 'max:600'],
                 'help' => 'Their own words, without quotation marks. Two or three sentences read best.',

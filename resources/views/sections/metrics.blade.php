@@ -3,7 +3,7 @@
 
         <div class="container">
           <header class="section-head">
-            <span class="section-label"><span class="idx">//</span> DASHBOARD</span>
+            <span class="section-label"><span class="idx">//</span> {{ __('DASHBOARD') }}</span>
             <h2 class="section-title" id="metrics-title" data-reveal="lines">{{ setting('metrics_title') }}</h2>
             @if (setting('metrics_intro'))
               <p class="section-intro" data-reveal="up" data-reveal-delay="0.1">{{ setting('metrics_intro') }}</p>
@@ -41,13 +41,13 @@
             @endforeach
 
             <!-- BAR CHART — Commits / month -->
-            <article class="card metrics__card metrics__bars" aria-label="Commits per month, last twelve months">
+            <article class="card metrics__card metrics__bars" aria-label="{{ __('Commits per month, last twelve months') }}">
               <header class="metrics__card-head">
-                <h3 class="metrics__card-title">Commits / month</h3>
+                <h3 class="metrics__card-title">{{ __('Commits / month') }}</h3>
                 <span class="metrics__badge mono">12M</span>
               </header>
               <div class="metrics__bars-plot" role="img"
-                   aria-label="Bar chart of monthly commits trending upward over the last twelve months.">
+                   aria-label="{{ __('Bar chart of monthly commits trending upward over the last twelve months.') }}">
                 <ul class="metrics__bars-track" aria-hidden="true">
                   <li class="metrics__bar" style="--v:0.42"><span class="metrics__bar-fill"></span><span class="metrics__bar-x">J</span></li>
                   <li class="metrics__bar" style="--v:0.55"><span class="metrics__bar-fill"></span><span class="metrics__bar-x">F</span></li>
@@ -70,14 +70,14 @@
             </article>
 
             <!-- LINE / AREA CHART — Performance -->
-            <article class="card metrics__card metrics__line" aria-label="Performance score over time">
+            <article class="card metrics__card metrics__line" aria-label="{{ __('Performance score over time') }}">
               <header class="metrics__card-head">
-                <h3 class="metrics__card-title">Performance</h3>
+                <h3 class="metrics__card-title">{{ __('Performance') }}</h3>
                 <span class="metrics__badge mono">P95</span>
               </header>
               <div class="metrics__line-plot">
                 <svg class="metrics__line-svg" viewBox="0 0 320 140" preserveAspectRatio="none" role="img"
-                     aria-label="Area chart showing performance score climbing from the low nineties to ninety-nine.">
+                     aria-label="{{ __('Area chart showing performance score climbing from the low nineties to ninety-nine.') }}">
                   <defs>
                     <linearGradient id="metricsAreaFill" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" style="stop-color: rgba(var(--accent-rgb), 0.28)"></stop>
@@ -111,16 +111,16 @@
 
             @if ($proficiency->isNotEmpty())
               <!-- DONUTS — average skill level of the first two stack categories -->
-              <article class="card metrics__card metrics__donuts" aria-label="Discipline proficiency">
+              <article class="card metrics__card metrics__donuts" aria-label="{{ __('Discipline proficiency') }}">
                 <header class="metrics__card-head">
-                  <h3 class="metrics__card-title">Proficiency</h3>
+                  <h3 class="metrics__card-title">{{ __('Proficiency') }}</h3>
                   <span class="metrics__badge mono">SKILL</span>
                 </header>
 
                 <div class="metrics__donuts-row">
                   @foreach ($proficiency as $item)
                     <figure class="metrics__donut" data-pct="{{ $item['value'] }}">
-                      <svg class="metrics__donut-svg" viewBox="0 0 120 120" role="img" aria-label="{{ $item['name'] }} {{ $item['value'] }} percent">
+                      <svg class="metrics__donut-svg" viewBox="0 0 120 120" role="img" aria-label="{{ __(':name :value percent', ['name' => $item['name'], 'value' => $item['value']]) }}">
                         <circle class="metrics__donut-track" cx="60" cy="60" r="52"></circle>
                         <circle class="metrics__donut-ring metrics__donut-ring--{{ $loop->first ? 'accent' : 'violet' }}" cx="60" cy="60" r="52"></circle>
                       </svg>
@@ -135,9 +135,9 @@
             @endif
 
             <!-- ACTIVITY LOG -->
-            <article class="card metrics__card metrics__log" aria-label="Recent activity">
+            <article class="card metrics__card metrics__log" aria-label="{{ __('Recent activity') }}">
               <header class="metrics__card-head">
-                <h3 class="metrics__card-title">Activity</h3>
+                <h3 class="metrics__card-title">{{ __('Activity') }}</h3>
                 <span class="metrics__badge mono">
                   <span class="metrics__live-dot" aria-hidden="true"></span> LIVE
                 </span>
@@ -146,22 +146,22 @@
                 <li class="metrics__log-item">
                   <span class="metrics__log-time text-faint">09:42</span>
                   <span class="metrics__log-msg"><span class="text-term">deploy</span> &middot; api-gateway &rarr; prod</span>
-                  <span class="metrics__log-ok" aria-label="success">&#10003;</span>
+                  <span class="metrics__log-ok" aria-label="{{ __('success') }}">&#10003;</span>
                 </li>
                 <li class="metrics__log-item">
                   <span class="metrics__log-time text-faint">09:31</span>
                   <span class="metrics__log-msg"><span class="text-accent">build</span> &middot; #4821 passed in 38s</span>
-                  <span class="metrics__log-ok" aria-label="success">&#10003;</span>
+                  <span class="metrics__log-ok" aria-label="{{ __('success') }}">&#10003;</span>
                 </li>
                 <li class="metrics__log-item">
                   <span class="metrics__log-time text-faint">08:57</span>
                   <span class="metrics__log-msg"><span class="text-accent2">merge</span> &middot; feat/dashboard-bento</span>
-                  <span class="metrics__log-ok" aria-label="success">&#10003;</span>
+                  <span class="metrics__log-ok" aria-label="{{ __('success') }}">&#10003;</span>
                 </li>
                 <li class="metrics__log-item">
                   <span class="metrics__log-time text-faint">08:12</span>
                   <span class="metrics__log-msg"><span class="text-term">test</span> &middot; 312 passed, 0 failed</span>
-                  <span class="metrics__log-ok" aria-label="success">&#10003;</span>
+                  <span class="metrics__log-ok" aria-label="{{ __('success') }}">&#10003;</span>
                 </li>
               </ul>
             </article>

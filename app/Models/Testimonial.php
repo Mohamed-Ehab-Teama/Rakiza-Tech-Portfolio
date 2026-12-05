@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Sortable;
@@ -16,7 +17,10 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['name', 'role', 'company', 'quote', 'rating', 'photo_path', 'is_published', 'sort_order'])]
 class Testimonial extends Model
 {
-    use HasFactory, Publishable, RecordsActivity, Sortable;
+    use HasFactory, HasTranslations, Publishable, RecordsActivity, Sortable;
+
+    /** Texts with an Arabic twin column (title_ar…), see Concerns\HasTranslations. */
+    protected array $translatable = ['role', 'company', 'quote'];
 
     protected function casts(): array
     {
@@ -42,7 +46,7 @@ class Testimonial extends Model
     protected function initials(): Attribute
     {
         return Attribute::get(function () {
-            $words = preg_split('/\s+/', trim(preg_replace('/^(dr|eng|mr|mrs|ms)\.?\s+/i', '', $this->name))) ?: [];
+            $words = preg_split('/\s+/u', trim(preg_replace('/^(dr|eng|mr|mrs|ms)\.?\s+/iu', '', $this->name))) ?: [];
 
             return mb_strtoupper(implode('', array_map(fn ($w) => mb_substr($w, 0, 1), array_slice($words, 0, 2)))) ?: '?';
         });

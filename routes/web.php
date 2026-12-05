@@ -1,29 +1,26 @@
 <?php
 
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SeoController;
+use App\Support\Locales;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Public website
 |--------------------------------------------------------------------------
+| The pages themselves are in routes/site.php. They are loaded once per
+| language of config/locales.php: the main language without a prefix
+| (/projects), every other one under its code (/ar/projects, names "ar.…").
+| The "locale" middleware (SetLocale) switches the language for the request.
 */
-Route::get('/', HomeController::class)->name('home');
+foreach (array_keys(Locales::all()) as $locale) {
+    $group = Route::middleware("locale:{$locale}");
+    if ($locale !== Locales::default()) {
+        $group->prefix($locale)->name("{$locale}.");
+    }
+    $group->group(base_path('routes/site.php'));
+}
 
-Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
-Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])->name('projects.show');
-
-// Privacy policy — its text is edited in Dashboard → Settings → Privacy policy.
-Route::view('/privacy', 'pages.privacy')->name('privacy');
-
-// Contact form — "throttle:contact" is the limit defined in AppServiceProvider.
-Route::post('/contact', [ContactController::class, 'store'])
-    ->middleware('throttle:contact')
-    ->name('contact.store');
-
-// For search engines.
+// For search engines (one sitemap lists every language).
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');

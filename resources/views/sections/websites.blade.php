@@ -3,7 +3,7 @@
 
         <div class="container">
           <header class="section-head">
-            <span class="section-label"><span class="idx">//</span> WEBSITES</span>
+            <span class="section-label"><span class="idx">//</span> {{ __('WEBSITES') }}</span>
             <h2 class="section-title" id="websites-title" data-reveal="lines">{{ setting('websites_title') }}</h2>
             @if (setting('websites_intro'))
               <p class="section-intro" data-reveal="up" data-reveal-delay="0.1">{{ setting('websites_intro') }}</p>
@@ -34,15 +34,15 @@
 
                 <div class="websites__body">
                   <div class="websites__meta mono">
-                    <span>{{ $website->category ?: 'Website' }}</span>
-                    <span class="websites__status websites__status--{{ $website->status }}">{{ $website->status_label }}</span>
+                    <span>{{ $website->category ?: __('Website') }}</span>
+                    <span class="websites__status websites__status--{{ $website->status }}">{{ __($website->status_label) }}</span>
                   </div>
                   <h3 class="websites__name">{{ $website->name }}</h3>
                   @if ($website->description)
                     <p class="websites__desc">{{ $website->description }}</p>
                   @endif
                   <a class="link-underline websites__link mono" href="{{ $website->url }}" target="_blank" rel="noopener noreferrer">
-                    Visit site <span aria-hidden="true">&#8599;</span><span class="sr-only"> {{ $website->name }} (opens in a new tab)</span>
+                    {{ __('Visit site') }} <span class="arrow" aria-hidden="true">&#8599;</span><span class="sr-only"> {{ $website->name }} ({{ __('opens in a new tab') }})</span>
                   </a>
                 </div>
               </article>

@@ -45,6 +45,7 @@ class ClientController extends ResourceController
     {
         return [
             'name' => [
+                'translatable' => true,
                 'section' => 'Client', 'label' => 'Company name', 'type' => 'text', 'width' => 'half',
                 'rules' => ['required', 'string', 'max:120'],
                 'help' => 'Also the logo\'s description for screen readers and Google.',

@@ -10,22 +10,24 @@
    Contract: ES module exporting initLightbox(); called once by main.js.
    ========================================================================== */
 
+import { t } from "./utils.js";
+
 export function initLightbox() {
   const links = Array.from(document.querySelectorAll("a[data-lightbox]"));
   if (!links.length || typeof HTMLDialogElement === "undefined") return;
 
   const dialog = document.createElement("dialog");
   dialog.className = "lightbox";
-  dialog.setAttribute("aria-label", "Image viewer");
+  dialog.setAttribute("aria-label", t("Image viewer"));
   dialog.innerHTML =
     '<figure class="lightbox__figure">' +
     '  <img class="lightbox__img" alt="" />' +
     '  <figcaption class="lightbox__caption mono"></figcaption>' +
     "</figure>" +
     '<p class="lightbox__count mono" aria-live="polite"></p>' +
-    '<button type="button" class="lightbox__btn lightbox__close" aria-label="Close">&times;</button>' +
-    '<button type="button" class="lightbox__btn lightbox__prev" aria-label="Previous image">&larr;</button>' +
-    '<button type="button" class="lightbox__btn lightbox__next" aria-label="Next image">&rarr;</button>';
+    '<button type="button" class="lightbox__btn lightbox__close" aria-label="' + t("Close") + '">&times;</button>' +
+    '<button type="button" class="lightbox__btn lightbox__prev" aria-label="' + t("Previous image") + '">&larr;</button>' +
+    '<button type="button" class="lightbox__btn lightbox__next" aria-label="' + t("Next image") + '">&rarr;</button>';
   document.body.appendChild(dialog);
 
   const img = dialog.querySelector(".lightbox__img");

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -17,7 +18,10 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable(['project_id', 'path', 'caption', 'sort_order'])]
 class ProjectImage extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    /** Texts with an Arabic twin column (title_ar…), see Concerns\HasTranslations. */
+    protected array $translatable = ['caption'];
 
     /** How many images one project may have. */
     public const MAX_PER_PROJECT = 24;

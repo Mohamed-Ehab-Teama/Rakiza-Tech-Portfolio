@@ -6,7 +6,7 @@
                PART A — infinite marquees of the tech we work with daily
                (skills whose "scrolling row" is top or bottom)
                ==================================================================== -->
-          <div class="stack__marquees" aria-label="Technologies we work with" role="group">
+          <div class="stack__marquees" aria-label="{{ __('Technologies we work with') }}" role="group">
             @foreach ($marqueeRows as $row)
               <div class="marquee stack__marquee" @if ($loop->odd) style="--marquee-dur:42s" @else data-direction="right" style="--marquee-dur:54s" @endif>
                 {{-- The list is printed twice; the copy makes the loop seamless. --}}
@@ -27,7 +27,7 @@
              ==================================================================== -->
         <div class="container">
           <header class="section-head">
-            <span class="section-label"><span class="idx">04</span> STACK</span>
+            <span class="section-label"><span class="idx">04</span> {{ __('STACK') }}</span>
             <h2 class="section-title" id="stack-title" data-reveal="lines">{{ setting('stack_title') }}</h2>
             @if (setting('stack_intro'))
               <p class="section-intro" data-reveal="up" data-reveal-delay="0.1">{{ setting('stack_intro') }}</p>
@@ -52,7 +52,7 @@
                 </div>
 
                 @if ($tags->isNotEmpty())
-                  <ul class="stack__tags" aria-label="{{ $category->name }} technologies">
+                  <ul class="stack__tags" aria-label="{{ __(':name technologies', ['name' => $category->name]) }}">
                     @foreach ($tags as $skill)
                       <li class="tag">{{ $skill->name }}</li>
                     @endforeach
@@ -60,7 +60,7 @@
                 @endif
 
                 @if ($bars->isNotEmpty())
-                  <ul class="stack__bars" aria-label="{{ $category->name }} proficiency">
+                  <ul class="stack__bars" aria-label="{{ __(':name proficiency', ['name' => $category->name]) }}">
                     @foreach ($bars as $skill)
                       <li class="stack__bar">
                         <span class="stack__bar-label mono">{{ $skill->name }}</span>

@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,   // permissions + Super Admin / Editor / Viewer roles
             AdminUserSeeder::class,             // the first Super Admin account (from .env)
             ContentSeeder::class,               // services, projects, stack, numbers
+            ArabicContentSeeder::class,         // their Arabic texts (fills empty Arabic fields only)
         ]);
 
         // Sample websites and messages — never in production.

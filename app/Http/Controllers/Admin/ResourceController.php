@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Support\ImageOptimizer;
+use App\Support\Locales;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -275,8 +276,9 @@ abstract class ResourceController extends Controller implements HasMiddleware
     {
         $canPublish = Gate::allows(static::$area.'.publish');
 
+        // Fields marked 'translatable' get their Arabic twin right after them (title → title_ar).
         return array_filter(
-            $this->fields($record),
+            Locales::withTwins($this->fields($record)),
             fn (array $field) => ! ($field['publish'] ?? false) || $canPublish
         );
     }

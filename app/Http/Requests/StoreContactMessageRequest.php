@@ -33,31 +33,39 @@ class StoreContactMessageRequest extends FormRequest
         ];
     }
 
-    /** The service choices in the form: the published services, then "Something else". */
+    /**
+     * The service choices in the form: the published services (in the page's
+     * language), then "Something else" (always saved in English).
+     */
     public static function serviceChoices(): array
     {
-        return [...Service::published()->ordered()->pluck('title')->all(), ContactMessage::OTHER_SERVICE];
+        return [...Service::published()->ordered()->get()->map(fn (Service $s) => $s->title)->all(), ContactMessage::OTHER_SERVICE];
     }
 
     public function messages(): array
     {
+        // In the page's language (lang/ar.json on the Arabic site).
         return [
-            'name.required' => 'name is required',
-            'email.required' => 'a valid email is required',
-            'email.email' => 'a valid email is required',
-            'phone.regex' => 'a phone number has digits, spaces and + only',
-            'service.in' => 'choose a service from the list',
-            'budget.in' => 'choose a budget from the list',
-            'timeline.in' => 'choose a timeline from the list',
-            'message.required' => "message can't be empty",
-            'message.min' => 'message is too short',
+            'name.required' => __('name is required'),
+            'name.max' => __('name is too long'),
+            'email.required' => __('a valid email is required'),
+            'email.email' => __('a valid email is required'),
+            'email.max' => __('email is too long'),
+            'phone.regex' => __('a phone number has digits, spaces and + only'),
+            'phone.max' => __('phone number is too long'),
+            'service.in' => __('choose a service from the list'),
+            'budget.in' => __('choose a budget from the list'),
+            'timeline.in' => __('choose a timeline from the list'),
+            'message.required' => __("message can't be empty"),
+            'message.min' => __('message is too short'),
+            'message.max' => __('message is too long'),
         ];
     }
 
     /** Without JavaScript, show the errors at the contact section, not the top of the page. */
     protected function getRedirectUrl(): string
     {
-        return route('home').'#contact';
+        return localized_route('home').'#contact';
     }
 
     /** Spam bots fill in every field, including the hidden "website" one. */

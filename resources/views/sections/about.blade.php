@@ -5,7 +5,7 @@
           <!-- LEFT — section head + bio -->
           <div class="about__intro">
             <div class="section-head">
-              <span class="section-label"><span class="idx">01</span> ABOUT</span>
+              <span class="section-label"><span class="idx">01</span> {{ __('ABOUT') }}</span>
               <h2 class="section-title about__title" id="about-title" data-reveal="lines">
                 {{ setting('about_title') }}
               </h2>
@@ -27,7 +27,7 @@
 
           <!-- RIGHT — code "about card" -->
           <div class="about__card-wrap" data-reveal="scale" data-reveal-delay="0.1">
-            <div class="term-window about__card" aria-label="company profile, as source code">
+            <div class="term-window about__card" aria-label="{{ __('company profile, as source code') }}">
               <div class="term-bar">
                 <span class="term-dots" aria-hidden="true">
                   <span class="term-dot term-dot--r"></span>

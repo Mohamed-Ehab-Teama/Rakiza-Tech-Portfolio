@@ -47,6 +47,7 @@ class ServiceController extends ResourceController
     {
         return [
             'title' => [
+                'translatable' => true,
                 'section' => 'Service', 'label' => 'Title', 'type' => 'text', 'width' => 'half',
                 'rules' => ['required', 'string', 'max:80'],
             ],
@@ -56,6 +57,7 @@ class ServiceController extends ResourceController
                 'rules' => ['required', Rule::in(array_keys(Service::VISUALS))],
             ],
             'description' => [
+                'translatable' => true,
                 'section' => 'Service', 'label' => 'Description', 'type' => 'textarea',
                 'rules' => ['required', 'string', 'max:300'],
             ],

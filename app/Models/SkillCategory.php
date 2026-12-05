@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Sortable;
@@ -16,7 +17,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'meta', 'icon', 'is_published', 'sort_order'])]
 class SkillCategory extends Model
 {
-    use HasFactory, Publishable, RecordsActivity, Sortable;
+    use HasFactory, HasTranslations, Publishable, RecordsActivity, Sortable;
+
+    /** Texts with an Arabic twin column (title_ar…), see Concerns\HasTranslations. */
+    protected array $translatable = ['name', 'meta'];
 
     public const ICONS = [
         'frontend' => 'Screen (frontend)',

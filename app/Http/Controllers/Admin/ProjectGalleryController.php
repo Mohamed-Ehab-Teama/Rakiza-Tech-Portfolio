@@ -59,13 +59,16 @@ class ProjectGalleryController extends Controller implements HasMiddleware
         return $this->back($project, "{$count} ".str('image')->plural($count).' added. Add a caption to each one: it is also what Google and screen readers read.');
     }
 
-    /** Save a caption. */
+    /** Save a caption (and its Arabic twin; empty = the English caption on the Arabic site). */
     public function update(Request $request, Project $project, ProjectImage $image): RedirectResponse
     {
         $this->ensureBelongs($project, $image);
-        $data = $request->validateWithBag('gallery', ['caption' => ['nullable', 'string', 'max:200']]);
+        $data = $request->validateWithBag('gallery', [
+            'caption' => ['nullable', 'string', 'max:200'],
+            'caption_ar' => ['nullable', 'string', 'max:200'],
+        ]);
 
-        $image->update(['caption' => $data['caption'] ?? null]);
+        $image->update(['caption' => $data['caption'] ?? null, 'caption_ar' => $data['caption_ar'] ?? null]);
 
         return $this->back($project, 'Caption saved.');
     }

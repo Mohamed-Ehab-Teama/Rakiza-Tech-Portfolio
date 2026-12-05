@@ -45,3 +45,13 @@ export const onceVisible = (el, fn, rootMargin = "0px 0px -15% 0px") => {
   }, { rootMargin, threshold: 0.15 });
   io.observe(el);
 };
+
+/* Translate a UI text for the current page language. The Arabic pages put
+   their translations in window.APP_I18N (resources/views/partials/js-i18n);
+   on English pages it is missing and the English text is used as it is.
+   :name placeholders are filled from `replace`:  t("Local time :zone", { zone: "EET" }) */
+export const t = (text, replace = {}) => {
+  let out = (window.APP_I18N && window.APP_I18N[text]) || text;
+  Object.keys(replace).forEach((k) => { out = out.split(":" + k).join(String(replace[k])); });
+  return out;
+};

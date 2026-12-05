@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Sortable;
@@ -15,7 +16,10 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['title', 'description', 'visual', 'tags', 'is_wide', 'is_published', 'sort_order'])]
 class Service extends Model
 {
-    use HasFactory, Publishable, RecordsActivity, Sortable;
+    use HasFactory, HasTranslations, Publishable, RecordsActivity, Sortable;
+
+    /** Texts with an Arabic twin column (title_ar…), see Concerns\HasTranslations. */
+    protected array $translatable = ['title', 'description'];
 
     /** Icon + small animation shown on the card. */
     public const VISUALS = [

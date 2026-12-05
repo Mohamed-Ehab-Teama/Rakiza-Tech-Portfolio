@@ -47,6 +47,8 @@
               @method('PATCH')
               <label class="sr-only" for="caption-{{ $image->id }}">Caption of image {{ $loop->iteration }}</label>
               <input class="input" id="caption-{{ $image->id }}" name="caption" value="{{ $image->caption }}" maxlength="200" placeholder="Caption, e.g. The booking calendar">
+              <label class="sr-only" for="caption-ar-{{ $image->id }}">Arabic caption of image {{ $loop->iteration }}</label>
+              <input class="input" id="caption-ar-{{ $image->id }}" name="caption_ar" value="{{ $image->caption_ar }}" maxlength="200" dir="rtl" lang="ar" placeholder="التعليق بالعربية (اختياري)">
               <button class="btn btn--ghost btn--sm" type="submit">Save</button>
             </form>
 

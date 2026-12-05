@@ -60,11 +60,13 @@ class MetricController extends ResourceController
                 'rules' => ['required', Rule::in(array_keys(Metric::GROUPS))],
             ],
             'label' => [
+                'translatable' => true,
                 'section' => 'Number', 'label' => 'Label', 'type' => 'text', 'width' => 'half',
                 'rules' => ['required', 'string', 'max:60'],
                 'help' => 'E.g. "Years experience" or "Deploys".',
             ],
             'short_label' => [
+                'translatable' => true,
                 'section' => 'Number', 'label' => 'Short label', 'type' => 'text', 'width' => 'half',
                 'rules' => ['nullable', 'string', 'max:30'],
                 'help' => 'Highlights only: the one-word label under the hero, e.g. "years".',
@@ -90,11 +92,13 @@ class MetricController extends ResourceController
                 'help' => 'E.g. "+" or "%".',
             ],
             'badge' => [
+                'translatable' => true,
                 'section' => 'Dashboard card details', 'label' => 'Corner tag', 'type' => 'text', 'width' => 'quarter',
                 'rules' => ['nullable', 'string', 'max:20'],
                 'help' => 'E.g. "YTD" or "30d".',
             ],
             'note' => [
+                'translatable' => true,
                 'section' => 'Dashboard card details', 'label' => 'Note under the number', 'type' => 'text', 'width' => 'half',
                 'rules' => ['nullable', 'string', 'max:120'],
                 'help' => 'E.g. "+12.4% this month".',

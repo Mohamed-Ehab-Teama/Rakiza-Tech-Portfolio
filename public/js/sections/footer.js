@@ -9,6 +9,8 @@
    Contract: ES module exporting init(); called once on DOMContentLoaded.
    ========================================================================== */
 
+import { t } from "../core/utils.js";
+
 export function init() {
   const root = document.getElementById("footer");
   if (!root) return;
@@ -56,8 +58,8 @@ export function init() {
 
   // Reflect timezone in the accessible label / title without animating it.
   if (tzLabel) {
-    clock.setAttribute("title", `Local time (${tzLabel})`);
-    clock.setAttribute("aria-label", `Local time ${tzLabel}`);
+    clock.setAttribute("title", t("Local time (:zone)", { zone: tzLabel }));
+    clock.setAttribute("aria-label", t("Local time :zone", { zone: tzLabel }));
   }
 
   tick(); // paint immediately so there's no "--:--:--" flash.

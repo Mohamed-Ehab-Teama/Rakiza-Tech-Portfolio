@@ -66,6 +66,7 @@ Projects are your case studies. They appear in **"Selected work"** on the home p
 | **SEO title / description** | Optional. Leave empty to use the title and summary. |
 | **Show on the home page** | Off = the project is only listed on /projects. |
 | **Published** | Off = draft: only your team can open it (with a *Draft preview* banner). |
+| **… (Arabic)** | Under each text there is an Arabic box (right to left) for the Arabic site. Leave it empty and the Arabic site shows the English text. |
 
 ### Gallery
 
@@ -257,6 +258,16 @@ The website is already built for search engines: fast pages, a clear structure, 
 5. **Connect Google Search Console** (free): add your site at search.google.com/search-console, choose the *HTML tag* method, copy the code inside `content="…"` into **Settings → SEO → Google Search Console verification code**, save, and click *Verify*. Then submit your sitemap: `https://yourdomain.com/sitemap.xml`.
 6. **Publish regularly** — new projects and websites show Google the site is alive.
 
+## 16b. The Arabic site
+
+Every page of the website also exists in Arabic, at the same address with **/ar** in front: `yourdomain.com/ar`, `yourdomain.com/ar/projects`… Visitors switch with the **English / العربية** link in the menu and the footer, and Google is told that both versions are the same page in two languages.
+
+- **Content:** every text box in Projects, Websites, Services, Skills, Numbers, Testimonials, Client logos and the gallery captions has an **(Arabic)** box under it. **Empty Arabic box = the English text is shown** on the Arabic site, so nothing ever appears blank — but remember to fill it in for new content.
+- **Settings:** the texts in *Settings* have an Arabic box too (already filled in with a starting translation). The **Company name in Arabic** is the name on the Arabic site.
+- **Fixed words** (menu, buttons, form labels) are translated by your developer.
+- **Messages** sent from the Arabic site show **Sent from: Arabic site**, so you know to answer in Arabic.
+- Code, terminal windows, emails and phone numbers stay left to right on purpose.
+
 ## 17. Questions & answers
 
 **I changed something but the website still shows the old version.**
@@ -270,6 +281,9 @@ Images must be JPG, PNG or WebP and smaller than 4 MB. Make it smaller with a fr
 
 **I am not receiving emails for new messages.**
 Check *Settings → Contact & social* (notifications on, correct main email). If it still fails, your developer needs to set up email sending. Messages are always saved in the dashboard anyway.
+
+**The Arabic site shows English text.**
+The Arabic box of that item (or setting) is empty. Open it in the dashboard, fill in the **(Arabic)** box and save.
 
 **I see "This page expired".**
 The page was open for a long time. Go back, refresh the page and try again.

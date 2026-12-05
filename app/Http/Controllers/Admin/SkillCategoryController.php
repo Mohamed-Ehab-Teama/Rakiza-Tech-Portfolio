@@ -54,10 +54,12 @@ class SkillCategoryController extends ResourceController
     {
         return [
             'name' => [
+                'translatable' => true,
                 'section' => 'Category', 'label' => 'Name', 'type' => 'text', 'width' => 'half',
                 'rules' => ['required', 'string', 'max:60'],
             ],
             'meta' => [
+                'translatable' => true,
                 'section' => 'Category', 'label' => 'Small label', 'type' => 'text', 'width' => 'half',
                 'rules' => ['nullable', 'string', 'max:40'],
                 'help' => 'Shown in the card corner, e.g. "UI / UX".',

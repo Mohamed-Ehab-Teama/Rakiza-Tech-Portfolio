@@ -55,6 +55,7 @@ class ProjectController extends ResourceController
     {
         return [
             'title' => [
+                'translatable' => true,
                 'section' => 'Project', 'label' => 'Title', 'type' => 'text', 'width' => 'half',
                 'rules' => ['required', 'string', 'max:120'],
             ],
@@ -64,11 +65,13 @@ class ProjectController extends ResourceController
                 'help' => 'The end of the page address (/projects/your-slug). Leave empty to make one from the title.',
             ],
             'role' => [
+                'translatable' => true,
                 'section' => 'Project', 'label' => 'Subtitle', 'type' => 'text', 'width' => 'half',
                 'rules' => ['nullable', 'string', 'max:120'],
                 'help' => 'One line under the title, e.g. "Parking management platform".',
             ],
             'client' => [
+                'translatable' => true,
                 'section' => 'Project', 'label' => 'Client', 'type' => 'text', 'width' => 'quarter',
                 'rules' => ['nullable', 'string', 'max:120'],
             ],
@@ -82,11 +85,13 @@ class ProjectController extends ResourceController
                 'help' => 'Separate with commas, e.g. "Laravel, MySQL, Tailwind". The first one is highlighted.',
             ],
             'summary' => [
+                'translatable' => true,
                 'section' => 'Write-up', 'label' => 'Summary', 'type' => 'textarea',
                 'rules' => ['nullable', 'string', 'max:500'],
                 'help' => 'Two or three sentences. Shown at the top of the project page and in Google results.',
             ],
             'description' => [
+                'translatable' => true,
                 'section' => 'Write-up', 'label' => 'Full write-up', 'type' => 'markdown',
                 'rules' => ['nullable', 'string', 'max:20000'],
                 'help' => 'Write "## " before a heading and "- " before list items. Leave an empty line between paragraphs.',
@@ -112,11 +117,13 @@ class ProjectController extends ResourceController
                 'rules' => ['nullable', 'url', 'max:255'],
             ],
             'seo_title' => [
+                'translatable' => true,
                 'section' => 'Search engines (optional)', 'label' => 'SEO title', 'type' => 'text',
                 'rules' => ['nullable', 'string', 'max:70'],
                 'help' => 'Empty = the project title.',
             ],
             'seo_description' => [
+                'translatable' => true,
                 'section' => 'Search engines (optional)', 'label' => 'SEO description', 'type' => 'textarea',
                 'rules' => ['nullable', 'string', 'max:300'],
                 'help' => 'Empty = the summary.',

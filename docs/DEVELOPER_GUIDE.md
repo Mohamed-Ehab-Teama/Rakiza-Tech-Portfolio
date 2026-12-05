@@ -77,17 +77,20 @@ app/
     Admin/                        the dashboard (see §8)
   Console/Commands/BackupDatabase.php   php artisan rakiza:backup
   Http/Middleware/EnsureUserIsActive.php
+  Http/Middleware/SetLocale.php   picks the language of a public page (§4b)
   Http/Middleware/RequireTwoFactor.php
   Http/Middleware/SecurityHeaders.php
   Http/Requests/StoreContactMessageRequest.php
   Mail/NewContactMessage.php
-  Models/                         Eloquent models (+ Concerns/: Sortable, Publishable, RecordsActivity)
+  Models/                         Eloquent models (+ Concerns/: Sortable, Publishable, RecordsActivity, HasTranslations)
   Support/Settings.php            settings storage (see §6)
+  Support/Locales.php             the site's languages and their "_ar" twin fields (§4b)
   Support/Alerts.php              alert emails to the owner (§13)
   Support/TwoFactor.php           two-step sign-in codes, QR code, recovery codes (§8)
   Support/ImageOptimizer.php      web-sized uploads (§13)
-  helpers.php                     setting(), social_links(), safe_markdown()
+  helpers.php                     setting(), social_links(), safe_markdown(), localized_route(), current_url_in()
 config/
+  locales.php                     the site's languages (en default, ar right to left)
   access.php                      permission areas, default roles, first admin
   settings.php                    every editable setting (type, default, rules)
   themes.php                      the list of color themes
@@ -99,6 +102,7 @@ public/
   css/components.css              shared UI (buttons, cards, terminal, theme menu…)
   css/sections/*.css              one file per home-page section
   css/pages.css                   /projects pages
+  css/rtl.css                     right-to-left fixes, loaded on the Arabic site only (§4b)
   css/admin.css                   the dashboard
   js/main.js                      boots the public site
   js/core/*.js                    smooth scroll, cursor, wordmark, theme, reveal, lightbox
@@ -110,11 +114,13 @@ resources/views/
   home.blade.php                  the landing page (list of sections)
   sections/*.blade.php            each home-page section (+ sub-partials in folders)
   projects/                       /projects pages
-  partials/                       theme-init, theme-switch, JSON-LD, social icons
+  partials/                       theme-init, theme-switch, language-switch, js-i18n, JSON-LD, social icons
   admin/                          dashboard views (see §8)
   errors/                         404, 403, 419, 429, 500, 503
+lang/ar.json                      Arabic interface texts (keys = the English text)
 routes/
-  web.php                         public routes
+  web.php                         loads site.php once per language (/ and /ar)
+  site.php                        the public routes
   admin.php                       dashboard routes (prefix /admin, names admin.*)
   console.php                     rakiza:make-admin, the nightly backup schedule
 tests/Feature, tests/Unit
@@ -140,6 +146,27 @@ Text typed in the dashboard is always escaped with `{{ }}`. The two Markdown fie
 
 ---
 
+## 4b. Languages (the Arabic site)
+
+The public site exists in English (`/…`) and Arabic (`/ar/…`), same design, right to left in Arabic. The dashboard stays English.
+
+- **`config/locales.php`** lists the languages: `en` is the default (no prefix), `ar` has `dir` `rtl` and `og_locale` `ar_AR`. `App\Support\Locales` reads it (`all()`, `default()`, `translations()`, `supports()`, `withTwins()`).
+- **Routes:** `routes/web.php` loads `routes/site.php` twice — plain, and with prefix `ar` and names `ar.*` — each with the `locale:{code}` middleware (`SetLocale`), which calls `app()->setLocale()`. Error pages pick the language from the first URL segment (`bootstrap/app.php`).
+- **Links:** never `route('projects.show', …)` in public views; use **`localized_route('projects.show', $project)`** (stays in the current language; a third argument forces one). **`current_url_in('ar')`** is this page in another language (used by `partials/language-switch.blade.php` and the hreflang tags).
+- **Fixed interface texts:** wrap them in `__('English text')`; the Arabic goes into **`lang/ar.json`** under the exact English key. Plurals: `trans_choice`. JavaScript texts use `t('English')` from `public/js/core/utils.js`, which reads `window.APP_I18N` (printed by `partials/js-i18n.blade.php` on non-default languages only — add any new JS string to its list).
+- **Content (database):** every text column of a translatable model has an Arabic twin column `…_ar` (migration `2026_12_05_140000_add_arabic_columns_to_content_tables`). The model lists them in `protected array $translatable` and uses **`Concerns\HasTranslations`**: on the Arabic site `$project->title` returns `title_ar`, or the English text when the twin is empty; `getRawOriginal('title')` is always the English. Twins are added to `$fillable` automatically.
+- **Dashboard forms:** a field in `fields()` (or `config/settings.php`) marked `'translatable' => true` gets its twin field right after it (`Locales::withTwins`), labelled "… (Arabic)", optional, with `dir="rtl"`. A setting can give the twin its own `default_ar`, `label_ar`, `help_ar`.
+- **Settings:** `setting('tagline')` returns `tagline_ar` on the Arabic site when filled in; `setting('tagline', null, false)` always returns the English.
+- **SEO:** each page has `<link rel="alternate" hreflang>` for every language + `x-default`, `og:locale` and its alternates; the sitemap lists both languages with `xhtml:link` alternates.
+- **`public/css/rtl.css`** (Arabic only) removes letter-spacing (Arabic letters join), flips `.arrow` elements, and keeps code, terminals, numbers, emails, phone numbers and the scrolling strips left to right.
+- **Contact messages** remember the language they were sent from (`contact_messages.locale`); the email and dashboard show "Sent from: Arabic site".
+- **Starting Arabic content:** `Database\Seeders\ArabicContentSeeder` fills the empty `_ar` fields of the original ContentSeeder records (matched by their English text). It never overwrites typed text and is safe to run again.
+
+**Add a translatable column:** migration with `xyz` and `xyz_ar` → add `xyz` to the model's `$translatable` → `'translatable' => true` on the field in the controller's `fields()`.
+**Add a language:** add it to `config/locales.php`, add `_xx` columns, a `lang/xx.json`, and (if right to left) it reuses `rtl.css`.
+
+---
+
 ## 5. Database
 
 | Table | Model | Notes |
@@ -152,10 +179,12 @@ Text typed in the dashboard is always escaped with `{{ }}`. The two Markdown fie
 | `testimonials` | `Testimonial` | `name`, `role`, `company`, `quote`, `rating` (1–5 or null), `photo_path`; accessors `photo_url`, `byline`, `initials` |
 | `clients` | `Client` | `name`, `logo_path` (stored as uploaded: `'optimize' => false`), `url` |
 | `metrics` | `Metric` | `group` highlight / dashboard, `value`, `decimals`, `prefix`, `suffix`, `badge`, `note`, `trend`, `color` |
-| `contact_messages` | `ContactMessage` | `read_at` null = unread; optional `phone`, `service`, `budget`, `timeline` |
+| `contact_messages` | `ContactMessage` | `read_at` null = unread; optional `phone`, `service`, `budget`, `timeline`; `locale` = site language it was sent from |
 | `settings` | `Setting` | key → value (see §6) |
 | `activity_logs` | `ActivityLog` | `user_id`, `action`, morph `subject`, `description`, `properties.changed` |
 | `users` | `User` | + `is_active`, `last_login_at`, `two_factor_*` (see §8 Two-step sign-in); roles via spatie (`model_has_roles`…) |
+
+Projects, websites, services, skill categories, metrics, testimonials, clients and gallery images also have Arabic twin columns (`title_ar`, `summary_ar`…), see §4b.
 
 Shared model concerns (`app/Models/Concerns`):
 
@@ -176,6 +205,8 @@ Uploaded images are stored on the `public` disk (`storage/app/public/{projects,w
 - Dashboard → Settings (`Admin\SettingController`) builds its form from the same config and validates with the same rules.
 
 A group with `'super_admin_only' => true` (*Security*) is shown to and saved by Super Admins only.
+
+A field with `'translatable' => true` gets an Arabic twin (`tagline_ar`), optionally with its own `default_ar`, `label_ar`, `help_ar` (§4b).
 
 **Add a setting:** add it to `config/settings.php` → use `setting('your_key')` in a view. Nothing else is needed (no migration).
 
@@ -334,6 +365,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/Admin/AdminAreasTest` | roles, settings (incl. image), messages, profile, help, activity |
 | `Feature/ProjectGalleryTest` | gallery upload/caption/order/remove, limits, files deleted with images and projects, public page |
 | `Feature/TestimonialsTest` | testimonials and client logos: section visibility, order, escaping, dashboard CRUD, logo kept as uploaded, permissions |
+| `Feature/ArabicSiteTest` | `/ar` pages (lang, dir, rtl.css, Arabic texts), language switch + hreflang, links stay in Arabic, `localized_route` / `current_url_in`, Arabic fields and English fallback, Arabic settings, Arabic contact form (`locale` saved), error pages, sitemap, dashboard twin fields, `ArabicContentSeeder` never overwrites |
 | `Feature/MakeAdminCommandTest` | the rescue command |
 | `Feature/BackupCommandTest` | backup file, keeping the newest N, failure log + email, schedule |
 | `Feature/SecurityHeadersTest` | security headers on pages and errors |
@@ -371,7 +403,7 @@ Works on any PHP 8.3 host with MySQL (VPS, cPanel…).
 2. `composer install --no-dev --optimize-autoloader`
 3. `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://yourdomain.com`, database, `MAIL_*` (SMTP), `ADMIN_*`.
 4. `php artisan key:generate` (first time only)
-5. `php artisan migrate --force && php artisan db:seed --force` (DemoSeeder is skipped in production)
+5. `php artisan migrate --force && php artisan db:seed --force` (DemoSeeder is skipped in production; this also fills the Arabic texts of the starting content)
 6. `php artisan storage:link`
 7. `php artisan optimize` (caches config, routes, views). Run it again after every update; `php artisan optimize:clear` undoes it.
 8. Make `storage/` and `bootstrap/cache/` writable by the web server.
@@ -383,7 +415,7 @@ Works on any PHP 8.3 host with MySQL (VPS, cPanel…).
     On cPanel: *Cron Jobs* → "Once per minute". Check it with `php artisan schedule:list`.
 11. Set `ALERT_EMAIL` (or leave it empty to use the main email from *Settings*) and make sure `MAIL_*` works — alerts are emails.
 
-Updating later: pull the code → `composer install --no-dev -o` → `php artisan migrate --force` → `php artisan db:seed --class=RolesAndPermissionsSeeder --force` (creates permissions for new dashboard areas; it also resets the *Editor* and *Viewer* roles to their defaults from `config/access.php`, custom roles are untouched) → `php artisan optimize`.
+Updating later: pull the code → `composer install --no-dev -o` → `php artisan migrate --force` → `php artisan db:seed --class=RolesAndPermissionsSeeder --force` (creates permissions for new dashboard areas; it also resets the *Editor* and *Viewer* roles to their defaults from `config/access.php`, custom roles are untouched) → `php artisan db:seed --class=ArabicContentSeeder --force` (only fills empty Arabic fields of the original content; safe to repeat) → `php artisan optimize`.
 
 No queue worker is required; the cron line above is.
 
@@ -435,7 +467,8 @@ No queue worker is required; the cron line above is.
 ## 15. Recipes
 
 - **Change a text on the site** → *Dashboard → Settings → Home page texts* (or the section's Blade file for fixed wording).
-- **New setting** → `config/settings.php` + `setting('key')` (§6).
+- **New setting** → `config/settings.php` + `setting('key')` (§6). Add `'translatable' => true` for a text the Arabic site needs in Arabic.
+- **New fixed text on the public site** → `{{ __('English text') }}` + the Arabic in `lang/ar.json` (§4b). Links: `localized_route()`.
 - **New theme** → `config/themes.php` + `base.css` block (§7).
 - **New content type** → §8 "Add a content type".
 - **New permission action** → add it to the area's `actions` in `config/access.php`, re-seed roles, then check it (`can:area.action`).

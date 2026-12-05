@@ -8,7 +8,7 @@
 
         <div class="container">
           <header class="section-head">
-            <span class="section-label"><span class="idx">//</span> CLIENTS</span>
+            <span class="section-label"><span class="idx">//</span> {{ __('CLIENTS') }}</span>
             <h2 class="section-title" id="testimonials-title" data-reveal="lines">{{ setting('testimonials_title') }}</h2>
             @if (setting('testimonials_intro'))
               <p class="section-intro" data-reveal="up" data-reveal-delay="0.1">{{ setting('testimonials_intro') }}</p>
@@ -41,7 +41,7 @@
               @foreach ($testimonials as $testimonial)
                 <figure class="card card--spotlight testimonials__card" role="listitem">
                   @if ($testimonial->rating)
-                    <p class="testimonials__stars" aria-label="{{ $testimonial->rating }} out of 5 stars">
+                    <p class="testimonials__stars" aria-label="{{ __(':rating out of 5 stars', ['rating' => $testimonial->rating]) }}">
                       @for ($i = 1; $i <= 5; $i++)
                         <span class="{{ $i <= $testimonial->rating ? 'is-on' : '' }}" aria-hidden="true">★</span>
                       @endfor

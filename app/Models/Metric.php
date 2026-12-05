@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Sortable;
@@ -20,7 +21,10 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Metric extends Model
 {
-    use HasFactory, Publishable, RecordsActivity, Sortable;
+    use HasFactory, HasTranslations, Publishable, RecordsActivity, Sortable;
+
+    /** Texts with an Arabic twin column (title_ar…), see Concerns\HasTranslations. */
+    protected array $translatable = ['label', 'short_label', 'badge', 'note'];
 
     public const GROUPS = [
         'highlight' => 'Highlights (under the hero and in About)',

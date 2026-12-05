@@ -28,6 +28,9 @@
         $value = old($name, $value);
     }
 
+    // Language twins (title_ar…) are typed right to left: dir="rtl" lang="ar".
+    $langAttrs = ! empty($field['dir']) ? 'dir="'.e($field['dir']).'" lang="'.e($field['lang'] ?? '').'"' : '';
+
     $width = match ($field['width'] ?? 'full') {
         'half' => 'form-field--half',
         'quarter' => 'form-field--quarter',
@@ -51,7 +54,7 @@
       @case('markdown')
       @case('lines')
         <textarea class="textarea{{ $type === 'markdown' ? ' textarea--code' : '' }}{{ $error ? ' is-invalid' : '' }}"
-                  id="{{ $id }}" name="{{ $name }}" rows="{{ $type === 'markdown' ? 12 : ($type === 'lines' ? 6 : 4) }}"
+                  id="{{ $id }}" name="{{ $name }}" {!! $langAttrs !!} rows="{{ $type === 'markdown' ? 12 : ($type === 'lines' ? 6 : 4) }}"
                   @if ($error) aria-invalid="true" @endif
                   @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif>{{ $value }}</textarea>
         @break
@@ -83,7 +86,7 @@
         @break
 
       @default
-        <input class="input{{ $error ? ' is-invalid' : '' }}" id="{{ $id }}" name="{{ $name }}" value="{{ $value }}"
+        <input class="input{{ $error ? ' is-invalid' : '' }}" id="{{ $id }}" name="{{ $name }}" value="{{ $value }}" {!! $langAttrs !!}
                type="{{ match ($type) { 'email' => 'email', 'url' => 'url', 'number' => 'number', 'date' => 'date', default => 'text' } }}"
                @if ($type === 'number') step="{{ $field['step'] ?? '1' }}" inputmode="decimal" @endif
                @if ($type === 'url') placeholder="https://" @endif

@@ -19,6 +19,8 @@
    Contract: ES module exporting init(); called once on DOMContentLoaded.
    ========================================================================== */
 
+import { t } from "../core/utils.js";
+
 export function init() {
   const root = document.getElementById("contact");
   if (!root) return;
@@ -47,15 +49,15 @@ export function init() {
   // (budget/timeline only exist when Settings has choices for them); the
   // server re-checks everything and its errors map back here by "label".
   const fields = [
-    { el: nameEl, label: "name", test: (v) => v.length > 0, msg: "name is required", errId: "contact-err-name" },
-    { el: emailEl, label: "email", test: (v) => EMAIL_RE.test(v), msg: "a valid email is required", errId: "contact-err-email" },
+    { el: nameEl, label: "name", test: (v) => v.length > 0, msg: t("name is required"), errId: "contact-err-name" },
+    { el: emailEl, label: "email", test: (v) => EMAIL_RE.test(v), msg: t("a valid email is required"), errId: "contact-err-email" },
     ...optional(form.querySelector("#contact-phone")).map((el) => (
-      { el, label: "phone", test: (v) => v === "" || PHONE_RE.test(v), msg: "a phone number has digits, spaces and + only", errId: "contact-err-phone" }
+      { el, label: "phone", test: (v) => v === "" || PHONE_RE.test(v), msg: t("a phone number has digits, spaces and + only"), errId: "contact-err-phone" }
     )),
     ...["service", "budget", "timeline"].flatMap((name) => optional(form.querySelector("#contact-" + name)).map((el) => (
-      { el, label: name, test: () => true, msg: "choose from the list", errId: "contact-err-" + name }
+      { el, label: name, test: () => true, msg: t("choose from the list"), errId: "contact-err-" + name }
     ))),
-    { el: messageEl, label: "message", test: (v) => v.length > 0, msg: "message can't be empty", errId: "contact-err-message" },
+    { el: messageEl, label: "message", test: (v) => v.length > 0, msg: t("message can't be empty"), errId: "contact-err-message" },
   ];
 
   let busy = false;
@@ -122,16 +124,16 @@ export function init() {
     showStatus("error");
     const n = invalid.length;
     statusEl.appendChild(
-      lineEl(`✗ couldn't send — fix the ${n} highlighted field${n > 1 ? "s" : ""}.`, "term-err")
+      lineEl("✗ " + (n > 1 ? t("couldn't send — fix the :count highlighted fields.", { count: n }) : t("couldn't send — fix the highlighted field.")), "term-err")
     );
     if (invalid[0]) invalid[0].el.focus();
   }
 
   /* ---- success sequence ------------------------------------------------- */
   const SUCCESS_STEPS = [
-    { text: "> packaging message…", cls: "term-out" },
-    { text: "> sending…", cls: "term-out" },
-    { text: "✓ message sent. We'll get back to you within 24h.", cls: "term-ok" },
+    { text: "> " + t("packaging message…"), cls: "term-out" },
+    { text: "> " + t("sending…"), cls: "term-out" },
+    { text: "✓ " + t("message sent. We'll get back to you within 24h."), cls: "term-ok" },
   ];
 
   function finishSuccess(myGen) {
@@ -198,7 +200,7 @@ export function init() {
     submitBtn.setAttribute("aria-busy", state ? "true" : "false");
   }
   function enterSendingState() {
-    submitBtn.textContent = "$ sending…";
+    submitBtn.textContent = "$ " + t("sending…");
     if (gsap && !reduced) {
       gsap.fromTo(
         submitBtn,
@@ -226,7 +228,7 @@ export function init() {
       f.msg = ownMessage;
     });
     if (invalid.length) renderErrors(invalid);
-    else renderServerError("please check the form and try again.");
+    else renderServerError(t("please check the form and try again."));
   }
 
   /* ---- send to the server ------------------------------------------------ */
@@ -272,14 +274,14 @@ export function init() {
         }
         stopSending();
         if (status === 422 && data.errors) renderServerFieldErrors(data.errors);
-        else if (status === 429) renderServerError("too many messages — please try again in a few minutes.");
-        else if (status === 419) renderServerError("this page expired — refresh it and send again.");
-        else renderServerError("something went wrong on our side — please email us instead.");
+        else if (status === 429) renderServerError(t("too many messages — please try again in a few minutes."));
+        else if (status === 419) renderServerError(t("this page expired — refresh it and send again."));
+        else renderServerError(t("something went wrong on our side — please email us instead."));
       })
       .catch(() => {
         if (myGen !== gen) return;
         stopSending();
-        renderServerError("couldn't reach the server — check your connection and try again.");
+        renderServerError(t("couldn't reach the server — check your connection and try again."));
       });
   }
 

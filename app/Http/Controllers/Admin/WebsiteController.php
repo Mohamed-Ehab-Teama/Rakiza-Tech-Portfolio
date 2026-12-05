@@ -47,6 +47,7 @@ class WebsiteController extends ResourceController
     {
         return [
             'name' => [
+                'translatable' => true,
                 'section' => 'Website', 'label' => 'Name', 'type' => 'text', 'width' => 'half',
                 'rules' => ['required', 'string', 'max:120'],
             ],
@@ -56,10 +57,12 @@ class WebsiteController extends ResourceController
                 'help' => 'The full address, starting with https://',
             ],
             'client' => [
+                'translatable' => true,
                 'section' => 'Website', 'label' => 'Client', 'type' => 'text', 'width' => 'half',
                 'rules' => ['nullable', 'string', 'max:120'],
             ],
             'category' => [
+                'translatable' => true,
                 'section' => 'Website', 'label' => 'Category', 'type' => 'text', 'width' => 'half',
                 'rules' => ['nullable', 'string', 'max:60'],
                 'help' => 'E.g. "E-commerce", "Clinic", "Corporate".',
@@ -74,6 +77,7 @@ class WebsiteController extends ResourceController
                 'rules' => ['nullable', 'date'],
             ],
             'description' => [
+                'translatable' => true,
                 'section' => 'Website', 'label' => 'Short description', 'type' => 'textarea',
                 'rules' => ['nullable', 'string', 'max:400'],
             ],

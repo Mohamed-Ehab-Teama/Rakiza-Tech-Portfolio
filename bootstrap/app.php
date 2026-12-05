@@ -3,7 +3,9 @@
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\RequireTwoFactor;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
 use App\Support\Alerts;
+use App\Support\Locales;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -31,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
             'two-factor' => RequireTwoFactor::class,
+            'locale' => SetLocale::class,
         ]);
 
         // Browser security headers on every response (including error pages).
@@ -40,6 +43,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // Email the owner about server errors on the live site (config/alerts.php).
         // The error is still written to the log as usual.
         $exceptions->report(fn (Throwable $e) => Alerts::exception($e));
+
+        // Error pages under /ar/… (even for addresses that match no route) are in Arabic.
+        $exceptions->render(function (Throwable $e, Request $request) {
+            // Error pages follow the URL: /ar/… in Arabic, anything else in
+            // the default language (never a language left from an earlier request).
+            $first = $request->segment(1);
+            app()->setLocale(Locales::supports($first) ? $first : Locales::default());
+
+            return null;   // carry on with the normal error page
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

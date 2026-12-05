@@ -22,7 +22,7 @@ class ContactController extends Controller
 {
     public function store(StoreContactMessageRequest $request): JsonResponse|RedirectResponse
     {
-        $thanks = "Message sent. We'll get back to you within 24h.";
+        $thanks = __("Message sent. We'll get back to you within 24h.");
 
         // Pretend it worked so bots learn nothing, but save nothing.
         if ($request->isSpam()) {
@@ -37,6 +37,7 @@ class ContactController extends Controller
             'budget' => $request->validated('budget'),
             'timeline' => $request->validated('timeline'),
             'message' => $request->validated('message'),
+            'locale' => app()->getLocale(),   // which language of the site it was sent from
             'ip_address' => $request->ip(),
             'user_agent' => Str::limit((string) $request->userAgent(), 490, ''),
         ]);
@@ -59,6 +60,6 @@ class ContactController extends Controller
             return response()->json(['message' => $status]);
         }
 
-        return redirect()->to(route('home').'#contact')->with('contact_status', $status);
+        return redirect()->to(localized_route('home').'#contact')->with('contact_status', $status);
     }
 }

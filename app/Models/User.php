@@ -77,7 +77,7 @@ class User extends Authenticatable
     /** "Mohamed Ehab" → "ME" (avatar circle in the dashboard). */
     public function initials(): string
     {
-        $words = preg_split('/\s+/', trim($this->name)) ?: [];
+        $words = preg_split('/\s+/u', trim($this->name)) ?: [];
         $letters = array_map(fn ($w) => mb_substr($w, 0, 1), array_slice($words, 0, 2));
 
         return mb_strtoupper(implode('', $letters)) ?: '?';

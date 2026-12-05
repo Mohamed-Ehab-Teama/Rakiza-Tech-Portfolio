@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Locales;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A message sent from the website's contact form.
  */
-#[Fillable(['name', 'email', 'phone', 'service', 'budget', 'timeline', 'message', 'ip_address', 'user_agent', 'read_at'])]
+#[Fillable(['name', 'email', 'phone', 'service', 'budget', 'timeline', 'message', 'locale', 'ip_address', 'user_agent', 'read_at'])]
 class ContactMessage extends Model
 {
     use HasFactory;
@@ -26,6 +27,10 @@ class ContactMessage extends Model
             'Service' => $this->service,
             'Budget' => $this->budget,
             'Timeline' => $this->timeline,
+            // Only worth showing when it was not the main (English) site.
+            'Sent from' => $this->locale && $this->locale !== Locales::default()
+                ? (Locales::all()[$this->locale]['label'] ?? $this->locale).' site'
+                : null,
         ], fn ($value) => filled($value));
     }
 

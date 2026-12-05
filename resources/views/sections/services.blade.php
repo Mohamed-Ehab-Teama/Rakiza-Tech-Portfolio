@@ -3,7 +3,7 @@
 
         <div class="container">
           <header class="section-head">
-            <span class="section-label"><span class="idx">02</span> SERVICES</span>
+            <span class="section-label"><span class="idx">02</span> {{ __('SERVICES') }}</span>
             <h2 class="section-title" id="services-title" data-reveal="lines">{{ setting('services_title') }}</h2>
             @if (setting('services_intro'))
               <p class="section-intro" data-reveal="up" data-reveal-delay="0.1">{{ setting('services_intro') }}</p>
@@ -27,7 +27,7 @@
                 </div>
 
                 @if (! empty($service->tags))
-                  <ul class="services__tags" aria-label="Stack">
+                  <ul class="services__tags" aria-label="{{ __('Stack') }}">
                     @foreach ($service->tags as $tag)
                       <li class="tag">{{ $tag }}</li>
                     @endforeach
@@ -36,7 +36,7 @@
 
                 {{-- Jumps to the contact form with this service chosen (contact.js) --}}
                 <a class="link-underline services__cta mono" href="#contact" data-contact-service="{{ $service->title }}">
-                  Start a project <span aria-hidden="true">&rarr;</span><span class="sr-only"> — {{ $service->title }}</span>
+                  {{ __('Start a project') }} <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr-only"> — {{ $service->title }}</span>
                 </a>
               </article>
             @endforeach

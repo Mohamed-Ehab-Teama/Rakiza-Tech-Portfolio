@@ -96,7 +96,7 @@ class SettingController extends Controller implements HasMiddleware
     {
         $isSuperAdmin = $request->user()->isSuperAdmin();
 
-        return array_filter(config('settings.groups'), fn ($g) => $isSuperAdmin || empty($g['super_admin_only']));
+        return array_filter($this->settings->groups(), fn ($g) => $isSuperAdmin || empty($g['super_admin_only']));
     }
 
     /** Upload / remove an image setting (e.g. the social sharing image). */

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use App\Models\Concerns\Publishable;
 use App\Models\Concerns\RecordsActivity;
 use App\Models\Concerns\Sortable;
@@ -23,7 +24,10 @@ use Illuminate\Support\Str;
 ])]
 class Project extends Model
 {
-    use HasFactory, Publishable, RecordsActivity, Sortable;
+    use HasFactory, HasTranslations, Publishable, RecordsActivity, Sortable;
+
+    /** Texts with an Arabic twin column (title_ar…), see Concerns\HasTranslations. */
+    protected array $translatable = ['title', 'role', 'client', 'summary', 'description', 'seo_title', 'seo_description'];
 
     /** Card artwork choices (shown in the dashboard form). "image" uses the uploaded cover. */
     public const VISUALS = [

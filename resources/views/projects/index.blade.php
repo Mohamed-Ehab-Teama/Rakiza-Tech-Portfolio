@@ -1,20 +1,20 @@
 {{-- /projects — every published project (ProjectController@index). --}}
 @extends('layouts.site')
 
-@section('title', 'Projects — '.setting('site_name'))
-@section('description', 'All projects by '.setting('site_name').': '.Str::limit(setting('work_intro'), 120))
+@section('title', __('Projects').' — '.setting('site_name'))
+@section('description', __('All projects by :name', ['name' => setting('site_name')]).': '.Str::limit(setting('work_intro'), 120))
 
 @section('content')
   <section class="page section" aria-labelledby="projects-title">
     <div class="container">
-      <nav class="page__crumbs mono" aria-label="Breadcrumb">
-        <a class="link-underline" href="{{ route('home') }}">Home</a>
+      <nav class="page__crumbs mono" aria-label="{{ __('Breadcrumb') }}">
+        <a class="link-underline" href="{{ localized_route('home') }}">{{ __('Home') }}</a>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Projects</span>
+        <span aria-current="page">{{ __('Projects') }}</span>
       </nav>
 
       <header class="section-head page__head">
-        <span class="section-label"><span class="idx">{{ sprintf('%02d', $projects->count()) }}</span> PROJECTS</span>
+        <span class="section-label"><span class="idx">{{ sprintf('%02d', $projects->count()) }}</span> {{ __('PROJECTS') }}</span>
         <h1 class="section-title page__title" id="projects-title" data-reveal="lines">{{ setting('work_title') }}</h1>
         @if (setting('work_intro'))
           <p class="section-intro" data-reveal="up" data-reveal-delay="0.1">{{ setting('work_intro') }}</p>
@@ -22,7 +22,7 @@
       </header>
 
       @if ($projects->isEmpty())
-        <p class="page__empty mono">No projects published yet — check back soon.</p>
+        <p class="page__empty mono">{{ __('No projects published yet — check back soon.') }}</p>
       @else
         <div class="page__grid" data-reveal-group data-reveal-stagger="0.06">
           @foreach ($projects as $project)
@@ -42,14 +42,14 @@
                   <p class="work__role">{{ $project->role }}</p>
                 @endif
                 @if (! empty($project->tags))
-                  <ul class="work__tags" aria-label="Tech stack">
+                  <ul class="work__tags" aria-label="{{ __('Tech stack') }}">
                     @foreach ($project->tags as $tag)
                       <li class="tag{{ $loop->first ? ' tag--accent' : '' }}">{{ $tag }}</li>
                     @endforeach
                   </ul>
                 @endif
-                <a class="link-underline work__link" href="{{ route('projects.show', $project) }}">
-                  View case <span aria-hidden="true">&rarr;</span><span class="sr-only"> — {{ $project->title }}</span>
+                <a class="link-underline work__link" href="{{ localized_route('projects.show', $project) }}">
+                  {{ __('View case') }} <span class="arrow" aria-hidden="true">&rarr;</span><span class="sr-only"> — {{ $project->title }}</span>
                 </a>
               </div>
             </article>

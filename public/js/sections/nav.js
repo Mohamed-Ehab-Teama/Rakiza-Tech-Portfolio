@@ -8,6 +8,8 @@
    Anchor smooth-scroll itself is handled globally (href="#id").
    ========================================================================== */
 
+import { t } from "../core/utils.js";
+
 export function init() {
   const nav = document.getElementById("nav");
   if (!nav) return;
@@ -95,7 +97,7 @@ export function init() {
     nav.classList.remove("nav--hidden");
     if (burger) {
       burger.setAttribute("aria-expanded", "true");
-      burger.setAttribute("aria-label", "Close menu");
+      burger.setAttribute("aria-label", t("Close menu"));
     }
     lockScroll();
     bgEls.forEach((el) => el.setAttribute("inert", ""));
@@ -131,7 +133,7 @@ export function init() {
     nav.classList.remove("is-open");
     if (burger) {
       burger.setAttribute("aria-expanded", "false");
-      burger.setAttribute("aria-label", "Open menu");
+      burger.setAttribute("aria-label", t("Open menu"));
     }
     unlockScroll();
     bgEls.forEach((el) => el.removeAttribute("inert"));

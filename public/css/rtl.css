@@ -1,0 +1,113 @@
+/* ==========================================================================
+   rtl.css — fixes for right-to-left pages (the Arabic site, /ar/…).
+   Loaded by layouts/site.blade.php only when <html dir="rtl">.
+
+   Most of the layout mirrors by itself (flex and grid follow the text
+   direction). This file handles what does not:
+     1. Arabic letters must touch: no letter-spacing on Arabic text.
+     2. Arrows point the other way.
+     3. Code, terminals, numbers and the scrolling strips stay left to right.
+     4. Things placed with left / right that should swap sides.
+   ========================================================================== */
+
+/* 1. Typography ----------------------------------------------------------- */
+/* Spacing out letters breaks Arabic script (the letters are joined). */
+html[dir="rtl"] body,
+html[dir="rtl"] body *:not(code):not(pre) {
+  letter-spacing: normal;
+}
+/* Arabic reads better a little larger and with more line height. */
+html[dir="rtl"] body {
+  line-height: 1.75;
+}
+html[dir="rtl"] .section-title,
+html[dir="rtl"] .hero__title,
+html[dir="rtl"] .footer__cta {
+  line-height: 1.3;
+}
+
+/* 2. Arrows ---------------------------------------------------------------- */
+html[dir="rtl"] .arrow,
+html[dir="rtl"] .work__more-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* 3. Left-to-right islands ------------------------------------------------ */
+/* Source code and terminals are English and read left to right. */
+html[dir="rtl"] .term-window,
+html[dir="rtl"] .about__code,
+html[dir="rtl"] .hero__typed,
+html[dir="rtl"] .contact__form-head,
+html[dir="rtl"] .contact__submit,
+html[dir="rtl"] .contact__email,
+html[dir="rtl"] .nav__menu-email,
+html[dir="rtl"] .footer__link--email,
+html[dir="rtl"] .footer__clock,
+html[dir="rtl"] a[href^="tel:"],
+html[dir="rtl"] .tag {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+/* …but the typed phrases are Arabic sentences: keep them right to left. */
+html[dir="rtl"] .hero__typed {
+  direction: rtl;
+}
+/* Endless scrolling strips and the horizontal "work" rail are moved with
+   transforms measured from the left: keep their tracks left to right and
+   only turn the text inside back to right to left. */
+html[dir="rtl"] .marquee,
+html[dir="rtl"] .work__viewport {
+  direction: ltr;
+}
+html[dir="rtl"] .marquee *,
+html[dir="rtl"] .work__item,
+html[dir="rtl"] .work__more {
+  direction: rtl;
+}
+/* Phone / email inputs are typed left to right. */
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* Arabic letters reach further above and below the line than Latin ones:
+   give the line masks of the text reveals (reveal.js) more room. */
+html[dir="rtl"] .st-line {
+  padding-block: 0.2em 0.3em;
+  margin-block: -0.2em -0.3em;
+}
+
+/* The small code / terminal drawings in the service cards are code. */
+html[dir="rtl"] .services__motif {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Mock screens (project cards, dashboards) and counters like "01 / 05". */
+html[dir="rtl"] .work__visual,
+html[dir="rtl"] .work__progress,
+html[dir="rtl"] .metrics__chart,
+html[dir="rtl"] .metrics__log,
+html[dir="rtl"] .tnum {
+  direction: ltr;
+}
+
+/* Contact form: floating labels and the ▾ of the dropdowns on the right side. */
+html[dir="rtl"] .field label {
+  left: auto;
+  right: 1rem;
+  transform-origin: right top;
+}
+html[dir="rtl"] .field select {
+  padding: 1.25rem 1rem 0.55rem 2.4rem;
+}
+html[dir="rtl"] .field--select::after {
+  right: auto;
+  left: 1rem;
+}
+/* The send button reads "$ send --message →" (left to right): keep its arrow. */
+html[dir="rtl"] .contact__submit .arrow {
+  transform: none;
+}

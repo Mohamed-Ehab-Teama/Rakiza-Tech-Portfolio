@@ -838,7 +838,7 @@ tr.is-drop-below > * { box-shadow: inset 0 -2px 0 var(--accent); }
   border-radius: var(--r-sm);
   background: var(--surface);
 }
-.gallery-admin__caption { display: flex; gap: var(--sp-2); }
-.gallery-admin__caption .input { flex: 1; min-width: 0; }
+.gallery-admin__caption { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.gallery-admin__caption .input { flex: 1 1 100%; min-width: 0; }
 .gallery-admin__actions { display: flex; gap: var(--sp-2); justify-content: flex-end; }
 .gallery-admin__caption-text { margin: 0; font-size: 0.85rem; color: var(--text-dim); }
