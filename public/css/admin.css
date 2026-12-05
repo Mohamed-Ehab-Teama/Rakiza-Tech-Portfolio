@@ -313,6 +313,17 @@ a.list-item:hover .list-item__title { color: var(--accent); }
 .hint { margin: 0 0 var(--sp-3); font-size: 0.82rem; color: var(--text-faint); }
 
 /* Message detail */
+/* The visitor's project details: phone, service, budget, timeline */
+.message__details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--sp-3) var(--sp-5);
+  margin: 0 0 var(--sp-5);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+.message__details dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+.message__details dd { margin: 0.2rem 0 0; color: var(--text); }
 .message__body { color: var(--text); line-height: 1.75; white-space: normal; overflow-wrap: anywhere; }
 .message__meta {
   display: flex;

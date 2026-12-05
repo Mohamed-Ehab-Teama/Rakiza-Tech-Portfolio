@@ -119,6 +119,15 @@
   color: var(--text);
 }
 
+/* "Start a project →" — opens the contact form with this service chosen */
+.services__cta {
+  align-self: flex-start;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+}
+.services__cta:hover { color: var(--accent); }
+
 /* --------------------------------------------------------------------------
    Motif box (shared chrome) — idle subtle, hover/active lively
    -------------------------------------------------------------------------- */

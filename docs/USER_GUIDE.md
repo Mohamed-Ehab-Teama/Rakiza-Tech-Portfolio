@@ -121,6 +121,10 @@ Numbers appear in two places, chosen with **Where it appears**:
 
 Everything visitors send with the contact form arrives in **Messages**.
 
+Besides name, email and message, the form asks (all optional) for a **phone / WhatsApp number**, **what they need** (your published services, or *Something else*), a **budget** and **when** they need it. These details appear at the top of the message, and the service is shown as a small label in the list. When a phone number is given, a **WhatsApp** link opens a chat with the visitor (local numbers like 010… get +20 automatically). The search box also finds phone numbers and services.
+
+Each service card on the website has a **Start a project →** link that jumps to the form with that service already chosen.
+
 - **Unread** messages are highlighted and counted in the menu.
 - Opening a message marks it as read. Use **Mark as unread** to keep it on your to-do list, or **Mark all as read** on the list.
 - **Reply by email** opens your email program with the visitor's address filled in.
@@ -136,6 +140,8 @@ Settings has five tabs. Change what you need and click **Save** at the bottom of
 
 - **General** — company name, Arabic name (the animated name in the menu switches between both), tagline (used in the browser tab title), availability status (the small green status; leave empty to hide it), location and the **default color theme** for first-time visitors.
 - **Contact & social** — main and second email, phone, email notifications, and links to GitHub, LinkedIn, X, Facebook and Instagram. **Empty links are hidden** on the website.
+  - **WhatsApp number** (with the country code) — adds *Chat on WhatsApp* buttons: in the contact section, the footer, the mobile menu, and (if *Show the floating WhatsApp button* is on) a round green button in the corner of every page. **WhatsApp — first message** is already typed in the chat; visitors can change it. Empty number = no WhatsApp buttons.
+  - **Contact form — budget / timeline choices** — one choice per line. Empty = the form does not ask that question.
 - **Home page texts** — the headings and intros of every section: the hero headline and highlighted word, the typed phrases (**one per line**), the About text (with formatting), and the footer lines.
 - **SEO** — how the site looks in Google and when shared: page title, description, the **social sharing image** (1200 × 630 px is ideal), your Google Search Console verification code and an optional Google Analytics ID.
 - **Privacy policy** — the text of the **/privacy** page (linked in the footer and under the contact form). It uses the same formatting as the write-ups. A starting text is filled in; check that it matches how you work, and change the date at the top when you edit it.

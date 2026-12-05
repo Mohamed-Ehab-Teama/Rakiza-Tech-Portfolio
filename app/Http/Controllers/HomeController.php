@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreContactMessageRequest;
 use App\Models\Metric;
 use App\Models\Project;
 use App\Models\Service;
@@ -36,6 +37,7 @@ class HomeController extends Controller
             'highlights' => Metric::published()->group('highlight')->ordered()->get(),
             'kpis' => Metric::published()->group('dashboard')->ordered()->get(),
             'terminal' => $this->terminalData($projects, $services, $categories),
+            'contactServices' => StoreContactMessageRequest::serviceChoices(),
         ]);
     }
 
@@ -76,6 +78,7 @@ class HomeController extends Controller
             'availability' => setting('availability'),
             'email' => setting('contact_email'),
             'phone' => setting('contact_phone'),
+            'whatsapp' => whatsapp_url(),
             'socials' => social_links(),
             'projects' => $projects->map(fn (Project $p) => [
                 'title' => $p->title,

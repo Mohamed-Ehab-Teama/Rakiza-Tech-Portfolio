@@ -34,6 +34,25 @@
   </header>
 
   <article class="panel message">
+    @if ($details = $message->details())
+      <dl class="message__details">
+        @foreach ($details as $label => $value)
+          <div>
+            <dt>{{ $label }}</dt>
+            <dd>
+              @if ($label === 'Phone')
+                <a class="link-accent" href="tel:{{ preg_replace('/[^0-9+]/', '', $value) }}">{{ $value }}</a>
+                @if ($message->whatsappUrl())
+                  · <a class="link-accent" href="{{ $message->whatsappUrl() }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                @endif
+              @else
+                {{ $value }}
+              @endif
+            </dd>
+          </div>
+        @endforeach
+      </dl>
+    @endif
     <div class="message__body">{!! nl2br(e($message->message)) !!}</div>
     <footer class="message__meta mono">
       <span>IP {{ $message->ip_address ?? 'unknown' }}</span>

@@ -75,6 +75,34 @@ return [
                     'label' => 'Phone', 'type' => 'text', 'default' => '+20 109 016 6589',
                     'rules' => ['nullable', 'string', 'max:40'],
                 ],
+                'whatsapp_number' => [
+                    'label' => 'WhatsApp number', 'type' => 'text', 'default' => '+20 109 016 6589',
+                    'rules' => ['nullable', 'string', 'max:40', 'regex:/^\+?[0-9 ()-]{8,}$/'],
+                    'help' => 'With the country code, e.g. +20 109 016 6589. Empty = no WhatsApp buttons on the site.',
+                ],
+                'whatsapp_text' => [
+                    'label' => 'WhatsApp — first message', 'type' => 'text',
+                    'default' => "Hello Rakiza Tech! I'd like to talk about a project.",
+                    'rules' => ['nullable', 'string', 'max:300'],
+                    'help' => 'Already typed in the chat when a visitor opens WhatsApp; they can change it.',
+                ],
+                'whatsapp_float' => [
+                    'label' => 'Show the floating WhatsApp button', 'type' => 'boolean', 'default' => true,
+                    'rules' => ['boolean'],
+                    'help' => 'A round green button in the bottom corner of every page. Off = WhatsApp links only in the contact section and footer.',
+                ],
+                'contact_budgets' => [
+                    'label' => 'Contact form — budget choices', 'type' => 'lines',
+                    'default' => "Under 15,000 EGP\n15,000 – 50,000 EGP\n50,000 – 150,000 EGP\nMore than 150,000 EGP\nNot sure yet",
+                    'rules' => ['nullable', 'string', 'max:2000'],
+                    'help' => 'One choice per line. Empty = the form does not ask for a budget.',
+                ],
+                'contact_timelines' => [
+                    'label' => 'Contact form — timeline choices', 'type' => 'lines',
+                    'default' => "As soon as possible\nWithin a month\n1 – 3 months\nJust exploring",
+                    'rules' => ['nullable', 'string', 'max:2000'],
+                    'help' => 'One choice per line. Empty = the form does not ask when they need it.',
+                ],
                 'notify_new_messages' => [
                     'label' => 'Email me when a contact message arrives', 'type' => 'boolean', 'default' => true,
                     'rules' => ['boolean'],

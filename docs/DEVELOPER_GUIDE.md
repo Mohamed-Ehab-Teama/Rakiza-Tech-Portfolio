@@ -147,7 +147,7 @@ Text typed in the dashboard is always escaped with `{{ }}`. The two Markdown fie
 | `services` | `Service` | `visual` (code / app / chart / db / cli), `tags`, `is_wide` |
 | `skill_categories`, `skills` | `SkillCategory`, `Skill` | skill: `level` (bar), `marquee_row` (0 / 1 / 2), `show_in_card`; deleting a category cascades |
 | `metrics` | `Metric` | `group` highlight / dashboard, `value`, `decimals`, `prefix`, `suffix`, `badge`, `note`, `trend`, `color` |
-| `contact_messages` | `ContactMessage` | `read_at` null = unread |
+| `contact_messages` | `ContactMessage` | `read_at` null = unread; optional `phone`, `service`, `budget`, `timeline` |
 | `settings` | `Setting` | key → value (see §6) |
 | `activity_logs` | `ActivityLog` | `user_id`, `action`, morph `subject`, `description`, `properties.changed` |
 | `users` | `User` | + `is_active`, `last_login_at`; roles via spatie (`model_has_roles`…) |
@@ -269,6 +269,9 @@ Views live in `resources/views/admin/`; styles in `public/css/admin.css`; behavi
 
 ## 10. Contact form & email
 
+- Fields: name, email, message (required); `phone`, `service`, `budget`, `timeline` (optional). `service` must be a published service title or `ContactMessage::OTHER_SERVICE`; `budget`/`timeline` must be one of the lines in the settings `contact_budgets` / `contact_timelines` (an empty setting hides that select). The chosen *text* is stored, so editing the choices never changes old messages. `ContactMessage::details()` and `whatsappUrl()` (local `01…` numbers get `+20`) are used by the inbox and the email.
+- `?service=Title` on `/` or a click on a service card's `[data-contact-service]` link pre-selects the service (`contact.js`).
+- WhatsApp: `whatsapp_url($text = null)` (`app/helpers.php`) builds `https://wa.me/<digits>?text=…` from *Settings → whatsapp_number / whatsapp_text*, or returns null. Used by the contact section, footer, mobile menu, terminal `contact` command and the floating `.whatsapp-float` button in `layouts/site.blade.php` (setting `whatsapp_float`). Icon: `partials/whatsapp-icon.blade.php`.
 - `POST /contact` → `ContactController` with `StoreContactMessageRequest` (validation + honeypot field `website`) and the `throttle:contact` limiter (5 per 10 minutes per IP, defined in `AppServiceProvider`).
 - `public/js/sections/contact.js` posts with `fetch` (JSON) and shows field errors (422), "too many" (429), "expired" (419) and network errors. Without JavaScript it is a normal POST that redirects back to `/#contact`.
 - A saved message optionally sends `App\Mail\NewContactMessage` (plain text, reply-to = visitor) to the main email; a mail failure is logged and never loses the message.
@@ -299,7 +302,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | File | Covers |
 |---|---|
 | `Feature/PublicSiteTest` | home page from the database, hidden drafts, settings-driven texts, project pages, safe Markdown, SEO tags, sitemap, robots |
-| `Feature/ContactFormTest` | saving, validation, honeypot, no-JS redirect, rate limit, notification email |
+| `Feature/ContactFormTest` | saving, validation, honeypot, no-JS redirect, rate limit, notification email, project details, service pre-select, WhatsApp buttons |
 | `Feature/SettingsAndModelsTest` | settings defaults/casting/cache, slugs, ordering, display helpers |
 | `Feature/Admin/AuthTest` | sign in/out, lockout, inactive users, password reset |
 | `Feature/Admin/SessionSecurityTest` | new password ends other sessions, own session kept, "sign out other devices" |

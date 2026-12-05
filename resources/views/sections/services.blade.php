@@ -33,6 +33,11 @@
                     @endforeach
                   </ul>
                 @endif
+
+                {{-- Jumps to the contact form with this service chosen (contact.js) --}}
+                <a class="link-underline services__cta mono" href="#contact" data-contact-service="{{ $service->title }}">
+                  Start a project <span aria-hidden="true">&rarr;</span><span class="sr-only"> — {{ $service->title }}</span>
+                </a>
               </article>
             @endforeach
           </div>

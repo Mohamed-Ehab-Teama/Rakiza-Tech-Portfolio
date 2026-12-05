@@ -32,6 +32,10 @@ class ContactController extends Controller
         $message = ContactMessage::create([
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
+            'phone' => $request->validated('phone'),
+            'service' => $request->validated('service'),
+            'budget' => $request->validated('budget'),
+            'timeline' => $request->validated('timeline'),
             'message' => $request->validated('message'),
             'ip_address' => $request->ip(),
             'user_agent' => Str::limit((string) $request->userAgent(), 490, ''),

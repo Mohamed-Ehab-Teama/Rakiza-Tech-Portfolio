@@ -100,6 +100,39 @@
 
 .btn--ghost { border-color: var(--border); color: var(--text-dim); }
 
+/* WhatsApp: its own green in every theme, so people recognise it at once.
+   #128C4A on white text = 4.6:1 contrast. */
+.btn--whatsapp { color: #fff; background: #128c4a; border-color: transparent; font-weight: 500; }
+.btn--whatsapp::after { background: #0b6b37; }
+.btn--whatsapp:hover { color: #fff; }
+.whatsapp-icon { flex: none; }
+
+/* Floating WhatsApp button, bottom corner of every public page */
+.whatsapp-float {
+  position: fixed;
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: calc(var(--z-nav) - 1);
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  color: #fff;
+  background: #128c4a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.whatsapp-float .whatsapp-icon { width: 1.75rem; height: 1.75rem; }
+.whatsapp-float:hover { background: #0b6b37; transform: translateY(-3px) scale(1.04); }
+.whatsapp-float:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Hidden while the full-screen mobile menu is open */
+body:has(.nav__menu:not([hidden])) .whatsapp-float { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-float, .whatsapp-float:hover { transition: none; transform: none; }
+}
+@media print { .whatsapp-float { display: none; } }
+
 .btn .arrow { transition: transform var(--dur-1) var(--ease-out); }
 .btn:hover .arrow { transform: translate(3px, -3px); }
 
@@ -275,6 +308,32 @@
   resize: vertical;
 }
 .field textarea { min-height: 140px; }
+/* A dropdown in the same style; its label always sits small at the top. */
+.field select {
+  width: 100%;
+  padding: 1.25rem 2.4rem 0.55rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.field select option { background: var(--bg); color: var(--text); }
+.field--select::after {   /* the ▾ arrow */
+  content: "";
+  position: absolute;
+  right: 1rem; top: 50%;
+  width: 0.5rem; height: 0.5rem;
+  border-right: 2px solid var(--text-faint);
+  border-bottom: 2px solid var(--text-faint);
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.field select:focus { outline: none; border-color: var(--accent); background: var(--surface-2); }
 .field input:focus,
 .field textarea:focus { outline: none; border-color: var(--accent); background: var(--surface-2); }
 .field label {
@@ -289,7 +348,8 @@
 .field input:focus + label,
 .field input:not(:placeholder-shown) + label,
 .field textarea:focus + label,
-.field textarea:not(:placeholder-shown) + label {
+.field textarea:not(:placeholder-shown) + label,
+.field select + label {
   top: 0.35rem;
   font-size: 0.66rem;
   letter-spacing: 0.08em;

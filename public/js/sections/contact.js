@@ -2,8 +2,8 @@
    contact.js — contact form behaviour.
 
    Responsibilities:
-     1. Validate Name (non-empty), Email (simple regex), Message (non-empty)
-        on submit. Mark invalid fields (aria-invalid) and attach a per-field
+     1. Validate Name (non-empty), Email (simple regex), Phone (optional,
+        digits / spaces / +), Message (non-empty) on submit. Mark invalid fields (aria-invalid) and attach a per-field
         error message tied to the input via aria-describedby, plus a short
         summary in the live status region.
      2. Send the form to the server (POST /contact → ContactController) with
@@ -40,9 +40,21 @@ export function init() {
   // Reasonable, intentionally simple email check (front-end UX only).
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  const PHONE_RE = /^\+?[0-9 ()-]{7,}$/;
+  const optional = (el) => el ? [el] : [];
+
+  // Checked in this order. Phone, service, budget and timeline are optional
+  // (budget/timeline only exist when Settings has choices for them); the
+  // server re-checks everything and its errors map back here by "label".
   const fields = [
     { el: nameEl, label: "name", test: (v) => v.length > 0, msg: "name is required", errId: "contact-err-name" },
     { el: emailEl, label: "email", test: (v) => EMAIL_RE.test(v), msg: "a valid email is required", errId: "contact-err-email" },
+    ...optional(form.querySelector("#contact-phone")).map((el) => (
+      { el, label: "phone", test: (v) => v === "" || PHONE_RE.test(v), msg: "a phone number has digits, spaces and + only", errId: "contact-err-phone" }
+    )),
+    ...["service", "budget", "timeline"].flatMap((name) => optional(form.querySelector("#contact-" + name)).map((el) => (
+      { el, label: name, test: () => true, msg: "choose from the list", errId: "contact-err-" + name }
+    ))),
     { el: messageEl, label: "message", test: (v) => v.length > 0, msg: "message can't be empty", errId: "contact-err-message" },
   ];
 
@@ -272,6 +284,16 @@ export function init() {
   }
 
   form.addEventListener("submit", onSubmit);
+
+  // "Start a project" on a service card: choose that service in the form
+  // (the link itself scrolls to #contact as usual).
+  const serviceEl = form.querySelector("#contact-service");
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest && e.target.closest("[data-contact-service]");
+    if (!link || !serviceEl) return;
+    const wanted = link.getAttribute("data-contact-service");
+    if ([...serviceEl.options].some((o) => o.value === wanted)) serviceEl.value = wanted;
+  });
 
   // Clear a field's error as the user corrects it.
   fields.forEach((f) => {

@@ -32,6 +32,7 @@ export function init() {
   const NAME = DATA.name || "Rakiza Tech";
   const EMAIL = DATA.email || "";
   const PHONE = DATA.phone || "";
+  const WHATSAPP = DATA.whatsapp || "";
   const LOCATION = DATA.location || "";
   const AVAILABILITY = DATA.availability || "";
 
@@ -193,6 +194,7 @@ export function init() {
         line("ok", "Let's build something.") +
         (EMAIL ? line("out", `email   <a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a>`) : "") +
         (PHONE ? line("out", `phone   <a href="tel:${esc(tel)}">${esc(PHONE)}</a>`) : "") +
+        (WHATSAPP ? line("out", `chat    <a href="${esc(WHATSAPP)}" target="_blank" rel="noopener">WhatsApp</a>`) : "") +
         (SOCIALS.length
           ? line(
               "out",

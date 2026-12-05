@@ -21,6 +21,14 @@
                  data-magnetic="0.2">{{ setting('contact_email') }}</a>
             @endif
 
+            @if ($whatsapp = whatsapp_url())
+              <p data-reveal="up" data-reveal-delay="0.18">
+                <a class="btn btn--whatsapp contact__whatsapp" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">
+                  @include('partials.whatsapp-icon') Chat on WhatsApp
+                </a>
+              </p>
+            @endif
+
             @if (setting('contact_phone') || setting('contact_email_alt'))
               <p class="contact__alt mono" data-reveal="up" data-reveal-delay="0.2">
                 @if (setting('contact_phone'))
@@ -85,6 +93,54 @@
                        aria-describedby="contact-status" required>
                 <label for="contact-email">Email</label>
               </div>
+
+              {{-- Optional project details. A link like /?service=Web%20Apps#contact pre-selects the service. --}}
+              <div class="contact__row">
+                <div class="field contact__field">
+                  <input type="tel" id="contact-phone" name="phone" value="{{ old('phone') }}"
+                         placeholder=" " autocomplete="tel" inputmode="tel" maxlength="40"
+                         aria-describedby="contact-status">
+                  <label for="contact-phone">Phone / WhatsApp <span class="contact__optional">(optional)</span></label>
+                </div>
+
+                <div class="field field--select contact__field">
+                  @php($chosenService = old('service', request()->query('service')))
+                  <select id="contact-service" name="service" aria-describedby="contact-status">
+                    <option value="">Not sure yet</option>
+                    @foreach ($contactServices as $choice)
+                      <option value="{{ $choice }}" @selected($chosenService === $choice)>{{ $choice }}</option>
+                    @endforeach
+                  </select>
+                  <label for="contact-service">What do you need?</label>
+                </div>
+              </div>
+
+              @if (setting('contact_budgets') || setting('contact_timelines'))
+                <div class="contact__row">
+                  @if (setting('contact_budgets'))
+                    <div class="field field--select contact__field">
+                      <select id="contact-budget" name="budget" aria-describedby="contact-status">
+                        <option value="">Prefer not to say</option>
+                        @foreach (setting('contact_budgets') as $choice)
+                          <option value="{{ $choice }}" @selected(old('budget') === $choice)>{{ $choice }}</option>
+                        @endforeach
+                      </select>
+                      <label for="contact-budget">Budget</label>
+                    </div>
+                  @endif
+                  @if (setting('contact_timelines'))
+                    <div class="field field--select contact__field">
+                      <select id="contact-timeline" name="timeline" aria-describedby="contact-status">
+                        <option value="">No date yet</option>
+                        @foreach (setting('contact_timelines') as $choice)
+                          <option value="{{ $choice }}" @selected(old('timeline') === $choice)>{{ $choice }}</option>
+                        @endforeach
+                      </select>
+                      <label for="contact-timeline">When?</label>
+                    </div>
+                  @endif
+                </div>
+              @endif
 
               <div class="field contact__field">
                 <textarea id="contact-message" name="message"

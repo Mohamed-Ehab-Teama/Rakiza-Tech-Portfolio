@@ -37,6 +37,8 @@ class MessageController extends Controller implements HasMiddleware
                 $q->where(fn ($inner) => $inner
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('service', 'like', "%{$search}%")
                     ->orWhere('message', 'like', "%{$search}%"));
             })
             ->latest()

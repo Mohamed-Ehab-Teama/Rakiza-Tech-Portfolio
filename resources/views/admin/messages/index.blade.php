@@ -48,7 +48,7 @@
             @unless ($message->isRead())<span class="dot-unread" aria-label="Unread"></span>@endunless
             {{ $message->name }} <span class="list-item__sub">&lt;{{ $message->email }}&gt;</span>
           </span>
-          <span class="list-item__text">{{ Str::limit($message->message, 140) }}</span>
+          <span class="list-item__text">@if ($message->service)<span class="badge">{{ $message->service }}</span> @endif{{ Str::limit($message->message, 140) }}</span>
           <span class="list-item__meta mono" title="{{ $message->created_at->format('Y-m-d H:i') }}">{{ $message->created_at->diffForHumans() }}</span>
         </a>
       @endforeach

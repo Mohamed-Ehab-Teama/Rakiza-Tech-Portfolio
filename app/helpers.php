@@ -48,6 +48,25 @@ if (! function_exists('social_links')) {
     }
 }
 
+if (! function_exists('whatsapp_url')) {
+    /**
+     * A "click to chat" link for the WhatsApp number in Settings → Contact & social,
+     * e.g. https://wa.me/201090166589?text=Hello… — or null when no number is set.
+     * wa.me wants the number with its country code, digits only.
+     */
+    function whatsapp_url(?string $text = null): ?string
+    {
+        $digits = preg_replace('/\D+/', '', (string) setting('whatsapp_number'));
+        if (strlen($digits) < 8) {
+            return null;
+        }
+
+        $text ??= (string) setting('whatsapp_text');
+
+        return 'https://wa.me/'.$digits.($text !== '' ? '?text='.rawurlencode($text) : '');
+    }
+}
+
 if (! function_exists('safe_markdown')) {
     /**
      * Markdown → HTML for text typed in the dashboard. Raw HTML is removed and

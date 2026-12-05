@@ -73,6 +73,9 @@
               @if (setting('contact_phone'))
                 <li><a class="footer__link link-underline" href="tel:{{ preg_replace('/[^0-9+]/', '', setting('contact_phone')) }}">{{ setting('contact_phone') }}</a></li>
               @endif
+              @if ($whatsapp = whatsapp_url())
+                <li><a class="footer__link link-underline" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp <span class="footer__arrow" aria-hidden="true">&#8599;</span></a></li>
+              @endif
               @if (setting('location'))
                 <li class="footer__meta mono">{{ setting('location') }}</li>
               @endif

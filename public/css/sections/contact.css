@@ -133,6 +133,16 @@
 
 .contact__field { width: 100%; }
 
+/* Two fields side by side (phone + service, budget + timeline); stacked on phones */
+.contact__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--sp-4);
+}
+.contact__optional { text-transform: none; letter-spacing: 0; opacity: 0.75; }
+
+.contact__whatsapp { margin-top: var(--sp-2); }
+
 /* Per-field inline error message (created by JS, linked via aria-describedby) */
 .contact__field-err {
   display: block;

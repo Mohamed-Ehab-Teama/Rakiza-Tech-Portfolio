@@ -50,6 +50,9 @@
             @if (setting('contact_email'))
               <a href="mailto:{{ setting('contact_email') }}" class="nav__menu-email mono link-underline">{{ setting('contact_email') }}</a>
             @endif
+            @if ($whatsapp = whatsapp_url())
+              <a href="{{ $whatsapp }}" class="nav__menu-social mono link-underline" target="_blank" rel="noopener noreferrer">WhatsApp &#8599;</a>
+            @endif
             @if ($socials = social_links())
               <ul class="nav__menu-socials" aria-label="Social links">
                 @foreach ($socials as $social)

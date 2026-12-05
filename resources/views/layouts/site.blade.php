@@ -119,6 +119,13 @@
 
     @include('sections.footer')
 
+    {{-- Floating "chat on WhatsApp" button (Settings → Contact & social) --}}
+    @if (setting('whatsapp_float') && ($whatsapp = whatsapp_url()))
+      <a class="whatsapp-float" href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp (opens WhatsApp)">
+        @include('partials.whatsapp-icon')
+      </a>
+    @endif
+
     <!-- Animation libraries (CDN, UMD globals) -->
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>

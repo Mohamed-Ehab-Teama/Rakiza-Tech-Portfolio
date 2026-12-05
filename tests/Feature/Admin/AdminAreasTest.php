@@ -172,6 +172,22 @@ class AdminAreasTest extends TestCase
         $this->assertModelMissing($message);
     }
 
+    public function test_a_message_shows_the_project_details(): void
+    {
+        $admin = $this->superAdmin();
+        $message = ContactMessage::factory()->create([
+            'phone' => '01001234567', 'service' => 'Mobile Apps', 'budget' => 'Not sure yet', 'timeline' => null,
+        ]);
+
+        $this->actingAs($admin)->get('/admin/messages?q=Mobile')->assertSee('Mobile Apps');   // search + badge
+        $this->actingAs($admin)->get("/admin/messages/{$message->id}")
+            ->assertOk()
+            ->assertSee('<dt>Service</dt>', false)
+            ->assertSee('Not sure yet')
+            ->assertDontSee('<dt>Timeline</dt>', false)
+            ->assertSee('https://wa.me/201001234567', false);
+    }
+
     public function test_viewers_read_messages_without_marking_them(): void
     {
         $message = ContactMessage::factory()->create();
