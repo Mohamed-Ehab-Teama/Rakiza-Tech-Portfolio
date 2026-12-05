@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -53,6 +54,10 @@ class Project extends Model
                 $project->slug = static::uniqueSlug($project->title, $project->id);
             }
         });
+
+        // The database removes gallery rows with their project, but not the
+        // files: delete each image (and its file) first.
+        static::deleting(fn (Project $project) => $project->images()->get()->each->delete());
     }
 
     /** "My Project" → "my-project" (or "my-project-2" if taken). */
@@ -66,6 +71,12 @@ class Project extends Model
         }
 
         return $slug;
+    }
+
+    /** The screenshot gallery, in order. */
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProjectImage::class)->ordered();
     }
 
     public function scopeFeatured(Builder $query): Builder

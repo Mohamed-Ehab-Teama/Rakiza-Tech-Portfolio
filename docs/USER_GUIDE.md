@@ -65,6 +65,15 @@ Projects are your case studies. They appear in **"Selected work"** on the home p
 | **Show on the home page** | Off = the project is only listed on /projects. |
 | **Published** | Off = draft: only your team can open it (with a *Draft preview* banner). |
 
+### Gallery
+
+Under a project's form (after you have created it) is its **Gallery**: screenshots shown on the project's page under the write-up. Visitors click one to see it large and use the arrows (or swipe) to go through them.
+
+- **Add images** — choose one or more files (JPG, PNG or WebP, up to 4 MB each, 12 at a time, 24 per project) and click **Upload**. Big images are made web-sized automatically.
+- Type a **caption** under each image and click **Save**. The caption is shown under the image and is also what Google and screen readers "see", so describe it: *"The booking calendar"*.
+- The **↑ ↓** buttons change the order; the **bin** removes an image.
+- Deleting a project also deletes its gallery.
+
 ### Formatting text
 
 The **Full write-up** (and the About text in Settings) understands simple formatting:

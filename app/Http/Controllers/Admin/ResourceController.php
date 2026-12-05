@@ -85,6 +85,15 @@ abstract class ResourceController extends Controller implements HasMiddleware
     }
 
     /** Does the model have the is_published / sort_order columns? */
+    /**
+     * A view shown under the edit form (not on "New"), e.g. a project's gallery.
+     * It receives $record. Null = nothing.
+     */
+    protected function afterForm(Model $record): ?string
+    {
+        return null;
+    }
+
     protected function publishable(): bool
     {
         return true;
@@ -257,6 +266,7 @@ abstract class ResourceController extends Controller implements HasMiddleware
             'labels' => $this->labels(),
             'area' => static::$area,
             'publicUrl' => $record ? $this->publicUrl($record) : null,
+            'afterForm' => $record ? $this->afterForm($record) : null,
         ]);
     }
 

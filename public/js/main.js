@@ -9,6 +9,7 @@ import { initCursor } from "./core/cursor.js";
 import { initBrand } from "./core/brand.js";
 import { initTheme } from "./core/theme.js";
 import { initReveals, initCounters } from "./core/reveal.js";
+import { initLightbox } from "./core/lightbox.js";
 import { prefersReducedMotion } from "./core/utils.js";
 
 import { init as initNav }       from "./sections/nav.js";
@@ -64,6 +65,7 @@ function boot() {
 
   initReveals();
   initCounters();
+  try { initLightbox(); } catch (err) { console.error("[lightbox]", err); }
 
   // Preloader last: it lives on top and releases the page when done.
   try { initPreloader(); }

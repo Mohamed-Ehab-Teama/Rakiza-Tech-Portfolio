@@ -30,6 +30,12 @@ class ProjectController extends ResourceController
         ];
     }
 
+    /** The screenshot gallery, under the edit form (Admin\ProjectGalleryController). */
+    protected function afterForm(Model $record): ?string
+    {
+        return 'admin.projects.gallery';
+    }
+
     protected function searchable(): array
     {
         return ['title', 'role', 'client'];

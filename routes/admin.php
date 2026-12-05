@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\MetricController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\ProjectGalleryController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
@@ -79,6 +80,12 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
             ->parameters([$uri => 'id'])
             ->names($name);
     }
+
+    // A project's screenshot gallery (on the project's edit page).
+    Route::post('projects/{project}/images', [ProjectGalleryController::class, 'store'])->whereNumber('project')->name('projects.images.store');
+    Route::patch('projects/{project}/images/{image}', [ProjectGalleryController::class, 'update'])->whereNumber(['project', 'image'])->name('projects.images.update');
+    Route::post('projects/{project}/images/{image}/move', [ProjectGalleryController::class, 'move'])->whereNumber(['project', 'image'])->name('projects.images.move');
+    Route::delete('projects/{project}/images/{image}', [ProjectGalleryController::class, 'destroy'])->whereNumber(['project', 'image'])->name('projects.images.destroy');
 
     Route::get('messages', [MessageController::class, 'index'])->name('messages.index');
     Route::post('messages/read-all', [MessageController::class, 'markAllRead'])->name('messages.read-all');

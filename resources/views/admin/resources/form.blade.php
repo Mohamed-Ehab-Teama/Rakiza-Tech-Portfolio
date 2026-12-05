@@ -48,7 +48,7 @@
     @endforeach
 
     @unless (collect($fields)->contains(fn ($field) => $field['publish'] ?? false))
-      @if (collect(['projects', 'websites', 'services', 'skills', 'metrics'])->contains($area))
+      @if (collect(['projects', 'websites', 'services', 'skills', 'metrics', 'testimonials', 'clients'])->contains($area))
         <p class="hint">You can save drafts; someone with the "publish" permission makes them visible on the website.</p>
       @endif
     @endunless
@@ -58,4 +58,8 @@
       <a class="btn btn--ghost" href="{{ route($route.'.index') }}">Cancel</a>
     </div>
   </form>
+
+  @if ($afterForm ?? null)
+    @include($afterForm, ['record' => $record])
+  @endif
 @endsection

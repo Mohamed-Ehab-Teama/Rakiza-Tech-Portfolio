@@ -29,7 +29,7 @@
           'headline' => $project->role,
           'description' => $metaDescription,
           'url' => route('projects.show', $project),
-          'image' => $project->cover_url,
+          'image' => array_values(array_filter([$project->cover_url, ...$project->images->pluck('url')->all()])) ?: null,
           'dateCreated' => $project->year ? (string) $project->year : null,
           'keywords' => $project->tags ? implode(', ', $project->tags) : null,
           'creator' => ['@type' => 'Organization', 'name' => setting('site_name'), 'url' => route('home')],
@@ -111,6 +111,33 @@
         @endif
         {!! safe_markdown($project->description) !!}
       </div>
+    </div>
+
+    @if ($project->images->isNotEmpty())
+      {{-- Screenshot gallery (Dashboard → Projects → Edit → Gallery). Without
+           JavaScript each image opens on its own; with it, in a lightbox (core/lightbox.js). --}}
+      <div class="container">
+        <section class="project__gallery" aria-labelledby="gallery-title">
+          <h2 class="project__gallery-title mono" id="gallery-title"><span class="idx">//</span> Screenshots</h2>
+          <ul class="project__gallery-grid" data-reveal-group data-reveal-stagger="0.05" role="list">
+            @foreach ($project->images as $image)
+              <li>
+                <figure class="project__shot">
+                  <a href="{{ $image->url }}" data-lightbox="project" data-caption="{{ $image->caption }}">
+                    <img src="{{ $image->url }}" alt="{{ $image->caption ?: $project->title.' — screenshot '.$loop->iteration }}" loading="lazy" decoding="async" width="800" height="500" />
+                  </a>
+                  @if ($image->caption)
+                    <figcaption>{{ $image->caption }}</figcaption>
+                  @endif
+                </figure>
+              </li>
+            @endforeach
+          </ul>
+        </section>
+      </div>
+    @endif
+
+    <div class="container container--narrow">
 
       <nav class="page__pager mono" aria-label="More projects">
         @if ($previous)

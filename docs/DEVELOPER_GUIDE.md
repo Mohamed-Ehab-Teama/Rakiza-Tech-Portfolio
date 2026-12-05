@@ -99,7 +99,7 @@ public/
   css/pages.css                   /projects pages
   css/admin.css                   the dashboard
   js/main.js                      boots the public site
-  js/core/*.js                    smooth scroll, cursor, wordmark, theme, reveal
+  js/core/*.js                    smooth scroll, cursor, wordmark, theme, reveal, lightbox
   js/sections/*.js                one module per section
   js/admin/admin.js               dashboard enhancements
   assets/brand/                   logo files, favicon, share image
@@ -146,6 +146,7 @@ Text typed in the dashboard is always escaped with `{{ }}`. The two Markdown fie
 | `websites` | `Website` | `url`, `status` (live / in_progress / archived), `screenshot_path`, `launched_on` |
 | `services` | `Service` | `visual` (code / app / chart / db / cli), `tags`, `is_wide` |
 | `skill_categories`, `skills` | `SkillCategory`, `Skill` | skill: `level` (bar), `marquee_row` (0 / 1 / 2), `show_in_card`; deleting a category cascades |
+| `project_images` | `ProjectImage` | a project's gallery: `project_id` (cascade), `path`, `caption` (also the alt text), `sort_order` per project; deleting the record deletes the file, deleting a project deletes its images first (`Project::booted`). Max `ProjectImage::MAX_PER_PROJECT` (24) |
 | `testimonials` | `Testimonial` | `name`, `role`, `company`, `quote`, `rating` (1–5 or null), `photo_path`; accessors `photo_url`, `byline`, `initials` |
 | `clients` | `Client` | `name`, `logo_path` (stored as uploaded: `'optimize' => false`), `url` |
 | `metrics` | `Metric` | `group` highlight / dashboard, `value`, `decimals`, `prefix`, `suffix`, `badge`, `note`, `trend`, `color` |
@@ -229,7 +230,7 @@ class WebsiteController extends ResourceController
 }
 ```
 
-The base class provides: list with search / status filter / pagination, create & edit forms grouped by `section`, validation from each field's `rules`, image upload / replace / remove (`type => image`, `directory`), comma-separated tags → array, the publish switch, drag & drop ordering (`POST …/reorder` with `{ids: […]}`), delete, flash messages, and **permission middleware for every action** (`HasMiddleware`). Optional hooks: `searchable()`, `listQuery()`, `beforeSave()`, `publicUrl()`, `publishable()`, `sortable()`.
+The base class provides: list with search / status filter / pagination, create & edit forms grouped by `section`, validation from each field's `rules`, image upload / replace / remove (`type => image`, `directory`), comma-separated tags → array, the publish switch, drag & drop ordering (`POST …/reorder` with `{ids: […]}`), delete, flash messages, and **permission middleware for every action** (`HasMiddleware`). Optional hooks: `searchable()`, `listQuery()`, `beforeSave()`, `publicUrl()`, `publishable()`, `sortable()`, `afterForm()` (a view under the edit form).
 
 Field types: `text`, `textarea`, `markdown`, `number` (`step`), `url`, `email`, `date`, `select` (`options`), `boolean`, `tags`, `image` (`directory`; `'optimize' => false` keeps the file exactly as uploaded, e.g. transparent logos). Widths: `full` (default), `half`, `quarter`. A field with `'publish' => true` is only shown to users with `{area}.publish`; without it, new records are saved as drafts and edits never change `is_published`.
 
@@ -239,6 +240,7 @@ Field types: `text`, `textarea`, `markdown`, `number` (`step`), `url`, `email`, 
 |---|---|---|
 | Sign in / out, password reset | `Admin\Auth\LoginController`, `PasswordResetController` | 5 failed attempts per email+IP → 60 s lock; inactive accounts refused; reset links point to `/admin/reset-password/{token}` (`ResetPassword::createUrlUsing` in `AppServiceProvider`). |
 | Dashboard home | `DashboardController` | Only shows blocks the user may see. |
+| Project gallery | `ProjectGalleryController` | Under the project edit form via the `afterForm()` hook of `ResourceController` (view `admin/projects/gallery.blade.php`). Upload (multiple, made web-sized), caption, move up/down, remove; needs `projects.update`. Public: `projects/show.blade.php` + `public/js/core/lightbox.js` (`<a data-lightbox="group" data-caption="…">` → `<dialog>`, arrows/swipe/Esc). |
 | Messages | `MessageController` | Opening marks read (needs `messages.update`). |
 | Users | `UserController` | Safety rules: only Super Admins grant/touch Super Admin; no self role change / self switch-off / self delete; last active Super Admin protected. |
 | Roles | `RoleController` | Permission matrix; Super Admin role protected (403); roles in use cannot be deleted. |
@@ -283,7 +285,7 @@ Views live in `resources/views/admin/`; styles in `public/css/admin.css`; behavi
 ## 11. SEO
 
 - Per page: `<title>`, meta description, canonical, Open Graph + Twitter tags (`layouts/site.blade.php`; pages override with `@section('title')`, `description`, `og_image`, `og_type`).
-- Structured data: `Organization` + `WebSite` on the home page (`partials/jsonld-home.blade.php`), `CreativeWork` on project pages.
+- Structured data: `Organization` + `WebSite` on the home page (`partials/jsonld-home.blade.php`), `CreativeWork` on project pages (its `image` lists the cover and the gallery).
 - `/privacy` — the privacy policy (`pages/privacy.blade.php`); its text is the Markdown setting *Settings → Privacy policy*. Linked from the footer and under the contact form.
 - `/sitemap.xml` (home, /projects, every published project with `lastmod`, /privacy) and `/robots.txt` (disallows `/admin`, links the sitemap) — `SeoController`.
 - Draft previews and the dashboard send `noindex`.
@@ -312,6 +314,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/Admin/ContentManagementTest` | CRUD for every content type, image upload/replace/remove, reorder, filters |
 | `Feature/Admin/UserManagementTest` | user rules (no self-promotion, last Super Admin) |
 | `Feature/Admin/AdminAreasTest` | roles, settings (incl. image), messages, profile, help, activity |
+| `Feature/ProjectGalleryTest` | gallery upload/caption/order/remove, limits, files deleted with images and projects, public page |
 | `Feature/TestimonialsTest` | testimonials and client logos: section visibility, order, escaping, dashboard CRUD, logo kept as uploaded, permissions |
 | `Feature/MakeAdminCommandTest` | the rescue command |
 | `Feature/BackupCommandTest` | backup file, keeping the newest N, failure log + email, schedule |

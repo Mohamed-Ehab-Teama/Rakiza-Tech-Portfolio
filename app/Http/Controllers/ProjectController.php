@@ -25,6 +25,7 @@ class ProjectController extends Controller
         $isPreview = ! $project->is_published;
         abort_if($isPreview && ! $request->user()?->can('projects.view'), 404);
 
+        $project->load('images');
         $published = Project::published()->ordered()->get(['id', 'title', 'slug']);
         $index = $published->search(fn (Project $p) => $p->is($project));
 
