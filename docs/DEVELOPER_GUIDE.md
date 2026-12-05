@@ -73,11 +73,15 @@ app/
     ContactController.php         POST /contact
     SeoController.php             /sitemap.xml and /robots.txt
     Admin/                        the dashboard (see §8)
+  Console/Commands/BackupDatabase.php   php artisan rakiza:backup
   Http/Middleware/EnsureUserIsActive.php
+  Http/Middleware/SecurityHeaders.php
   Http/Requests/StoreContactMessageRequest.php
   Mail/NewContactMessage.php
   Models/                         Eloquent models (+ Concerns/: Sortable, Publishable, RecordsActivity)
   Support/Settings.php            settings storage (see §6)
+  Support/Alerts.php              alert emails to the owner (§13)
+  Support/ImageOptimizer.php      web-sized uploads (§13)
   helpers.php                     setting(), social_links(), safe_markdown()
 config/
   access.php                      permission areas, default roles, first admin
@@ -108,7 +112,7 @@ resources/views/
 routes/
   web.php                         public routes
   admin.php                       dashboard routes (prefix /admin, names admin.*)
-  console.php                     rakiza:make-admin
+  console.php                     rakiza:make-admin, the nightly backup schedule
 tests/Feature, tests/Unit
 ```
 
@@ -269,7 +273,8 @@ Views live in `resources/views/admin/`; styles in `public/css/admin.css`; behavi
 
 - Per page: `<title>`, meta description, canonical, Open Graph + Twitter tags (`layouts/site.blade.php`; pages override with `@section('title')`, `description`, `og_image`, `og_type`).
 - Structured data: `Organization` + `WebSite` on the home page (`partials/jsonld-home.blade.php`), `CreativeWork` on project pages.
-- `/sitemap.xml` (home, /projects, every published project with `lastmod`) and `/robots.txt` (disallows `/admin`, links the sitemap) — `SeoController`.
+- `/privacy` — the privacy policy (`pages/privacy.blade.php`); its text is the Markdown setting *Settings → Privacy policy*. Linked from the footer and under the contact form.
+- `/sitemap.xml` (home, /projects, every published project with `lastmod`, /privacy) and `/robots.txt` (disallows `/admin`, links the sitemap) — `SeoController`.
 - Draft previews and the dashboard send `noindex`.
 - Share image: `public/assets/brand/og-image.png` (1200 × 630) unless one is uploaded in *Settings → SEO*. Optional Search Console verification and Google Analytics from settings.
 - Performance: no build step but small files; images have width/height; below-the-fold images lazy-load; the small logo uses `rakiza-mark-96.png`.
@@ -296,7 +301,11 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/Admin/UserManagementTest` | user rules (no self-promotion, last Super Admin) |
 | `Feature/Admin/AdminAreasTest` | roles, settings (incl. image), messages, profile, help, activity |
 | `Feature/MakeAdminCommandTest` | the rescue command |
+| `Feature/BackupCommandTest` | backup file, keeping the newest N, failure log + email, schedule |
+| `Feature/SecurityHeadersTest` | security headers on pages and errors |
 | `Unit/SafeMarkdownTest` | Markdown sanitising |
+| `Unit/ImageOptimizerTest` | resizing, format choice, originals kept when it doesn't help |
+| `Unit/AlertsTest` | alert address, once-per-window throttling |
 
 Code style: `vendor/bin/pint`.
 
@@ -333,10 +342,35 @@ Works on any PHP 8.3 host with MySQL (VPS, cPanel…).
 7. `php artisan optimize` (caches config, routes, views). Run it again after every update; `php artisan optimize:clear` undoes it.
 8. Make `storage/` and `bootstrap/cache/` writable by the web server.
 9. Use **HTTPS**. Sign in, change the admin password, fill in *Settings*, then submit `/sitemap.xml` in Google Search Console.
+10. Add **one cron line** for Laravel's scheduler (it runs the nightly backup):
+    ```
+    * * * * * cd /path/to/site && php artisan schedule:run >> /dev/null 2>&1
+    ```
+    On cPanel: *Cron Jobs* → "Once per minute". Check it with `php artisan schedule:list`.
+11. Set `ALERT_EMAIL` (or leave it empty to use the main email from *Settings*) and make sure `MAIL_*` works — alerts are emails.
 
 Updating later: pull the code → `composer install --no-dev -o` → `php artisan migrate --force` → `php artisan optimize`.
 
-No queue worker or cron is required.
+No queue worker is required; the cron line above is.
+
+### Backups
+
+- `php artisan rakiza:backup` saves `storage/app/private/backups/rakiza-YYYY-MM-DD-HHMMSS.sql.gz` (mysqldump, compressed) and keeps the newest `BACKUP_KEEP` (14). The scheduler runs it every night at `BACKUP_TIME` (03:00). Settings: `config/backup.php`; if `mysqldump` is not on the PATH, give its full path in `BACKUP_MYSQLDUMP`.
+- A failed backup is logged **and emailed** (see *Alerts*).
+- **Only the database is backed up, on the same server.** Uploaded images live in `storage/app/public` — copy that folder and the backups folder off the server regularly (your host's backup tool, or download them).
+- Restore: `gunzip -c rakiza-….sql.gz | mysql -u USER -p DATABASE`.
+
+### Alerts
+
+`App\Support\Alerts::send($subject, $body)` emails `ALERT_EMAIL` (or the main email in *Settings*). The same alert is sent at most once per `ALERT_THROTTLE_MINUTES` (60). Used by the backup command. Sending never throws; a mail failure is only logged.
+
+### Security headers
+
+`App\Http\Middleware\SecurityHeaders` (added to every response in `bootstrap/app.php`) sets `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, a safe `Content-Security-Policy` (no script rules, because the pages use inline scripts and CDN libraries) and, on HTTPS in production, `Strict-Transport-Security`. Session cookies are HTTPS-only automatically when `APP_URL` starts with `https://` (`config/session.php`).
+
+### Uploaded images
+
+`App\Support\ImageOptimizer` (used by `ResourceController::storeImage()`) turns phone photos upright, scales images wider than 1600 px down, and saves JPEG or PNG — whichever is smaller. When that would not help or is not possible, the original is saved unchanged.
 
 ---
 

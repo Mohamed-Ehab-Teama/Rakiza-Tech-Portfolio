@@ -122,6 +122,22 @@ class AdminAreasTest extends TestCase
         Storage::disk('public')->assertMissing($path);
     }
 
+    public function test_the_privacy_policy_is_edited_in_settings(): void
+    {
+        $admin = $this->superAdmin();
+
+        $this->actingAs($admin)->get('/admin/settings/legal')->assertOk()->assertSee('Privacy policy');
+
+        $this->actingAs($admin)->put('/admin/settings/legal', [
+            'privacy_policy' => "## Our promise\nWe never share your email.",
+        ])->assertRedirect('/admin/settings/legal')->assertSessionHas('success');
+
+        $this->get('/privacy')->assertSee('<h2>Our promise</h2>', false);
+
+        $this->actingAs($admin)->put('/admin/settings/legal', ['privacy_policy' => ''])
+            ->assertSessionHasErrors('privacy_policy');
+    }
+
     public function test_settings_can_be_read_only(): void
     {
         $reader = $this->userWithPermissions(['settings.view']);

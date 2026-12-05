@@ -55,6 +55,23 @@ class ContentManagementTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['action' => 'created', 'description' => 'Created project "Clinic Booking"']);
     }
 
+    public function test_large_uploads_are_saved_web_sized(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin())->post('/admin/websites', [
+            'name' => 'Big Screenshot',
+            'url' => 'https://big-screenshot.example',
+            'status' => 'live',
+            'screenshot_path' => UploadedFile::fake()->image('screen.png', 3200, 2000),
+        ])->assertRedirect('/admin/websites');
+
+        $path = Website::where('name', 'Big Screenshot')->value('screenshot_path');
+        $this->assertMatchesRegularExpression('#^websites/\w{40}\.(jpg|png)$#', $path);
+        [$width, $height] = getimagesizefromstring(Storage::disk('public')->get($path));
+        $this->assertSame([1600, 1000], [$width, $height]);
+    }
+
     public function test_replacing_and_removing_an_image_cleans_up_old_files(): void
     {
         Storage::fake('public');

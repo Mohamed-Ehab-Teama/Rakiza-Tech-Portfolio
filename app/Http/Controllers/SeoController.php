@@ -24,6 +24,7 @@ class SeoController extends Controller
         foreach ($projects as $project) {
             $urls[] = ['loc' => route('projects.show', $project), 'lastmod' => $project->updated_at, 'priority' => '0.7'];
         }
+        $urls[] = ['loc' => route('privacy'), 'lastmod' => null, 'priority' => '0.3'];
 
         return response()
             ->view('seo.sitemap', ['urls' => $urls])

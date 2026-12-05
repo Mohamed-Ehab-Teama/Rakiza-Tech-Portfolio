@@ -46,6 +46,7 @@
               <li><a class="footer__link link-underline" href="{{ route('projects.index') }}">Projects</a></li>
               <li><a class="footer__link link-underline" href="{{ $base }}#stack">Stack</a></li>
               <li><a class="footer__link link-underline" href="{{ $base }}#contact">Contact</a></li>
+              <li><a class="footer__link link-underline" href="{{ route('privacy') }}">Privacy</a></li>
             </ul>
           </nav>
 

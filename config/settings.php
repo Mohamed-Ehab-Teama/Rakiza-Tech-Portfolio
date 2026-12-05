@@ -241,6 +241,50 @@ return [
             ],
         ],
 
+        'legal' => [
+            'label' => 'Privacy policy',
+            'description' => 'The text of the /privacy page, linked from the footer and under the contact form.',
+            'fields' => [
+                'privacy_policy' => [
+                    'label' => 'Privacy policy', 'type' => 'markdown',
+                    'default' => <<<'MD'
+                        _Last updated: 18 November 2026_
+
+                        This page explains what information **Rakiza Tech** collects through this website, why we collect it, and what you can ask us to do with it.
+
+                        ## What we collect
+
+                        - **When you send the contact form:** your name, email address and message, plus your IP address and browser type, which help us block spam. Messages are stored on our server and, when notifications are switched on, emailed to our team.
+                        - **Cookies the site needs:** a session cookie and a security (CSRF) cookie, so forms work safely. They don't follow you to other websites.
+                        - **Your preferences:** the color theme you choose, and whether you've already seen the intro animation, are saved in your own browser. They are never sent to us.
+                        - **Visit statistics, if switched on:** we may use Google Analytics to count visits and see which pages help people. Google sets its own cookies for this; see [Google's privacy policy](https://policies.google.com/privacy).
+
+                        ## Services this site loads
+
+                        Fonts come from Google Fonts and animation scripts from jsDelivr. Like any service that sends files to your browser, they see your IP address when you load a page.
+
+                        ## How we use your information
+
+                        Only to reply to you, to keep the site safe from spam and attacks, and to improve the site. We don't sell your information or use it for advertising.
+
+                        ## How long we keep it
+
+                        Messages stay until we no longer need them for our conversation with you; then we delete them. Copies of our database (backups) are kept for 14 days.
+
+                        ## What you can ask us
+
+                        You can ask to see, correct or delete the information we hold about you. Write to us at the email address below and we'll reply as soon as we can.
+
+                        ## Changes to this policy
+
+                        When we change this policy, we update the date at the top of this page.
+                        MD,
+                    'rules' => ['required', 'string', 'max:20000'],
+                    'help' => 'Use ## for headings and - for lists. This text was written for this website, but it is not legal advice: check that it matches how you work, and update the date when you change it.',
+                ],
+            ],
+        ],
+
     ],
 
 ];

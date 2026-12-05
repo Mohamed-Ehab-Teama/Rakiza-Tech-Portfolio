@@ -16,7 +16,7 @@ use Illuminate\View\View;
 
 /**
  * Dashboard → Settings. One tab per group in config/settings.php
- * (General, Contact & social, Home page texts, SEO).
+ * (General, Contact & social, Home page texts, SEO, Privacy policy).
  */
 class SettingController extends Controller implements HasMiddleware
 {

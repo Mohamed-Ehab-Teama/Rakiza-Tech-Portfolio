@@ -132,12 +132,15 @@ Spam protection is built in: the form blocks robots and allows at most 5 message
 
 ## 10. Settings
 
-Settings has four tabs. Change what you need and click **Save** at the bottom of the tab.
+Settings has five tabs. Change what you need and click **Save** at the bottom of the tab.
 
 - **General** — company name, Arabic name (the animated name in the menu switches between both), tagline (used in the browser tab title), availability status (the small green status; leave empty to hide it), location and the **default color theme** for first-time visitors.
 - **Contact & social** — main and second email, phone, email notifications, and links to GitHub, LinkedIn, X, Facebook and Instagram. **Empty links are hidden** on the website.
 - **Home page texts** — the headings and intros of every section: the hero headline and highlighted word, the typed phrases (**one per line**), the About text (with formatting), and the footer lines.
 - **SEO** — how the site looks in Google and when shared: page title, description, the **social sharing image** (1200 × 630 px is ideal), your Google Search Console verification code and an optional Google Analytics ID.
+- **Privacy policy** — the text of the **/privacy** page (linked in the footer and under the contact form). It uses the same formatting as the write-ups. A starting text is filled in; check that it matches how you work, and change the date at the top when you edit it.
+
+> **Backups:** the website saves a copy of its database every night and keeps the last 14. If a backup fails, an email is sent to the main email (or the alert address your developer set).
 
 ## 11. Users
 

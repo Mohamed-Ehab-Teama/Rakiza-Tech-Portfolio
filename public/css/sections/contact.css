@@ -163,6 +163,14 @@
   cursor: progress;
 }
 
+/* Small print under the button, with the link to the privacy policy */
+.contact__note {
+  font-size: 0.8rem;
+  color: var(--text-faint);
+}
+.contact__note a { color: var(--text-dim); }
+.contact__note a:hover { color: var(--accent); }
+
 /* --------------------------------------------------------------------------
    Status terminal box — mono, term-* colors
    -------------------------------------------------------------------------- */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Support\ImageOptimizer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -312,7 +313,10 @@ abstract class ResourceController extends Controller implements HasMiddleware
         return array_values(array_unique(array_filter($tags, fn ($tag) => $tag !== '')));
     }
 
-    /** Store a newly uploaded image (replacing the old file) or remove it. */
+    /**
+     * Store a newly uploaded image (replacing the old file) or remove it.
+     * Large images are made web-sized first (see App\Support\ImageOptimizer).
+     */
     protected function storeImage(Request $request, string $name, array $field, ?Model $record): ?string
     {
         $current = $record?->{$name};
@@ -322,7 +326,7 @@ abstract class ResourceController extends Controller implements HasMiddleware
                 Storage::disk('public')->delete($current);
             }
 
-            return $request->file($name)->store($field['directory'] ?? 'uploads', 'public');
+            return app(ImageOptimizer::class)->store($request->file($name), $field['directory'] ?? 'uploads');
         }
 
         if ($request->boolean("remove_{$name}") && $current) {

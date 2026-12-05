@@ -97,6 +97,11 @@
                 $ send --message <span class="arrow" aria-hidden="true">&rarr;</span>
               </button>
 
+              <p class="contact__note">
+                We only use your details to reply to you.
+                <a class="link-underline" href="{{ route('privacy') }}">Privacy policy</a>
+              </p>
+
               {{-- Result of a form sent without JavaScript (after the page reloads) --}}
               <div class="contact__status{{ session('contact_status') || $errors->any() ? ' is-visible' : '' }}{{ $errors->any() ? ' is-error' : '' }}{{ session('contact_status') ? ' is-ok' : '' }}" id="contact-status" role="status" aria-live="polite">
                 @if (session('contact_status'))

@@ -3,6 +3,7 @@
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
@@ -47,3 +48,14 @@ Artisan::command('rakiza:make-admin {email} {--name=}', function (string $email)
 
     return 0;
 })->purpose('Create or reset a Super Admin account (prints a new password)');
+
+/*
+|--------------------------------------------------------------------------
+| Nightly database backup
+|--------------------------------------------------------------------------
+| Runs "php artisan rakiza:backup" (app/Console/Commands/BackupDatabase.php)
+| every night at config('backup.time'). The scheduler needs one cron line
+| on the server:
+|   * * * * * cd /path/to/site && php artisan schedule:run >> /dev/null 2>&1
+*/
+Schedule::command('rakiza:backup')->dailyAt(config('backup.time'));

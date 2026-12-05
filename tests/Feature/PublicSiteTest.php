@@ -165,6 +165,31 @@ class PublicSiteTest extends TestCase
         $this->get('/storage/projects/deleted-image.png')->assertNotFound();
     }
 
+    public function test_privacy_page_shows_the_policy_from_the_settings(): void
+    {
+        app(Settings::class)->set([
+            'privacy_policy' => "## What we collect\n- Your name\n\n<script>alert('x')</script>",
+            'contact_email' => 'hello@rakiza.example',
+        ]);
+
+        $this->get('/privacy')
+            ->assertOk()
+            ->assertSee('<title>Privacy policy — Rakiza Tech</title>', false)
+            ->assertSee('<h2>What we collect</h2>', false)
+            ->assertDontSee("<script>alert('x')</script>", false)
+            ->assertSee('mailto:hello@rakiza.example', false);
+    }
+
+    public function test_privacy_page_works_out_of_the_box_and_is_linked(): void
+    {
+        $this->get('/privacy')->assertOk()->assertSee('Last updated')->assertSee('What we collect');
+
+        // Linked twice on the home page: in the footer and under the contact form.
+        $this->assertSame(2, substr_count($this->get('/')->getContent(), 'href="'.route('privacy').'"'));
+
+        $this->get('/sitemap.xml')->assertSee('<loc>'.route('privacy').'</loc>', false);
+    }
+
     public function test_unknown_project_returns_404(): void
     {
         $this->get('/projects/nothing-here')->assertNotFound()->assertSee('Page not found');
