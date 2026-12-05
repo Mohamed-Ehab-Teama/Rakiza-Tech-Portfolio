@@ -77,12 +77,14 @@ app/
     Admin/                        the dashboard (see §8)
   Console/Commands/BackupDatabase.php   php artisan rakiza:backup
   Http/Middleware/EnsureUserIsActive.php
+  Http/Middleware/RequireTwoFactor.php
   Http/Middleware/SecurityHeaders.php
   Http/Requests/StoreContactMessageRequest.php
   Mail/NewContactMessage.php
   Models/                         Eloquent models (+ Concerns/: Sortable, Publishable, RecordsActivity)
   Support/Settings.php            settings storage (see §6)
   Support/Alerts.php              alert emails to the owner (§13)
+  Support/TwoFactor.php           two-step sign-in codes, QR code, recovery codes (§8)
   Support/ImageOptimizer.php      web-sized uploads (§13)
   helpers.php                     setting(), social_links(), safe_markdown()
 config/
@@ -153,13 +155,13 @@ Text typed in the dashboard is always escaped with `{{ }}`. The two Markdown fie
 | `contact_messages` | `ContactMessage` | `read_at` null = unread; optional `phone`, `service`, `budget`, `timeline` |
 | `settings` | `Setting` | key → value (see §6) |
 | `activity_logs` | `ActivityLog` | `user_id`, `action`, morph `subject`, `description`, `properties.changed` |
-| `users` | `User` | + `is_active`, `last_login_at`; roles via spatie (`model_has_roles`…) |
+| `users` | `User` | + `is_active`, `last_login_at`, `two_factor_*` (see §8 Two-step sign-in); roles via spatie (`model_has_roles`…) |
 
 Shared model concerns (`app/Models/Concerns`):
 
 - **`Sortable`** — new rows go to the end (`sort_order = max + 1`); `->ordered()` sorts by `sort_order`, then `id`.
 - **`Publishable`** — `->published()` scope.
-- **`RecordsActivity`** — writes "Created / Updated / Deleted …" to the activity log when a **signed-in** user changes the record (seeders and visitors are never logged; `updated_at`, `remember_token`, `last_login_at` changes are ignored).
+- **`RecordsActivity`** — writes "Created / Updated / Deleted …" to the activity log when a **signed-in** user changes the record (seeders and visitors are never logged; `updated_at`, `remember_token`, `last_login_at`, `two_factor_last_window` changes are ignored).
 
 Uploaded images are stored on the `public` disk (`storage/app/public/{projects,websites,settings}`) and served through the `public/storage` link (`php artisan storage:link`). Models expose `cover_url` / `screenshot_url`. Old files are deleted when an image is replaced, removed or its record deleted.
 
@@ -172,6 +174,8 @@ Uploaded images are stored on the `public` disk (`storage/app/public/{projects,w
 - **`App\Support\Settings`** (a singleton) reads saved rows from the `settings` table — cached forever under `site.settings` and flushed on every save — and casts them by type. Missing rows fall back to the defaults, so a fresh install works before anything is saved.
 - **`setting('key')`** (in `app/helpers.php`) is what views use.
 - Dashboard → Settings (`Admin\SettingController`) builds its form from the same config and validates with the same rules.
+
+A group with `'super_admin_only' => true` (*Security*) is shown to and saved by Super Admins only.
 
 **Add a setting:** add it to `config/settings.php` → use `setting('your_key')` in a view. Nothing else is needed (no migration).
 
@@ -191,11 +195,24 @@ Uploaded images are stored on the `public` disk (`storage/app/public/{projects,w
 
 ## 8. The dashboard
 
-Routes: `routes/admin.php` (loaded in `bootstrap/app.php` with prefix `/admin`, names `admin.*`). Guests are redirected to `admin.login`; signed-in pages use the `auth` + `auth.session` + `active` middleware:
+Routes: `routes/admin.php` (loaded in `bootstrap/app.php` with prefix `/admin`, names `admin.*`). Guests are redirected to `admin.login`; signed-in pages use the `auth` + `auth.session` + `active` + `two-factor` middleware:
 
 - `auth.session` (Laravel's `AuthenticateSession`) stores the password hash in each session; when the password changes, every **other** session of that account is signed out on its next request. "Remember me" cookies also carry the hash, and a password change rotates `remember_token` (Profile, Users, password reset). Your own session survives because the middleware re-saves the hash after your request; a remember cookie on your own browser is renewed (`Auth::login($user, true)`).
 - *My profile → Sign out of all other devices* calls `Auth::logoutOtherDevices($password)` (re-hashes the same password).
 - `EnsureUserIsActive` signs out switched-off accounts.
+- `RequireTwoFactor` (alias `two-factor`): while the setting `require_two_factor` is on, users without two-step sign-in can only open `admin.profile.*`, `admin.help` and `admin.logout`; everything else redirects to `/admin/profile#two-factor`.
+
+### Two-step sign-in (TOTP)
+
+Packages: `pragmarx/google2fa` (codes) and `bacon/bacon-qr-code` (the QR code, rendered as inline SVG — the secret never leaves the server).
+
+- **Columns** on `users`: `two_factor_secret` (cast `encrypted`), `two_factor_recovery_codes` (`encrypted:array`), `two_factor_confirmed_at` (on only when set), `two_factor_last_window` (the 30-second window of the last accepted code → a code cannot be used twice). Secret and codes are `#[Hidden]`. `User::hasTwoFactor()`, `User::disableTwoFactor()`.
+- **`App\Support\TwoFactor`**: `newSecret()`, `qrCodeSvg()`, `formatSecret()`, `verify($secret, $code, ?$user)` (6 digits, ±1 window, newer than `two_factor_last_window`), `newRecoveryCodes()` (8), `useRecoveryCode()` (removes it), `currentCode()` (tests).
+- **Sign-in**: `LoginController@store` checks the password; for accounts with 2FA it does **not** sign in but stores `two_factor.login = {id, remember, at}` in the session and redirects to `admin.two-factor.challenge`. `Auth\TwoFactorChallengeController` accepts a code or a recovery code within 5 minutes (5 wrong per account → 1 minute wait, plus `throttle:10,1` on the route), then `Auth::login`, regenerates the session and logs `signed_in`.
+- **Setup** (`Admin\TwoFactorController`, routes `admin.profile.two-factor.*`, error bag `twofactor`): `enable` (password → new unconfirmed secret), `confirm` (code → `confirmed_at` + recovery codes flashed once as `recovery_codes`), `recoveryCodes` (password), `disable` (password).
+- **Reset**: `UserController@resetTwoFactor` (`DELETE admin/users/{user}/two-factor`, Super Admins only) and `rakiza:make-admin` switch it off.
+- **Require it**: Settings → *Security* (group with `'super_admin_only' => true`; `SettingController::groupsFor()` hides such groups from everyone else, including on save).
+- Activity log actions: `two_factor_enabled`, `two_factor_codes`, `two_factor_disabled`.
 
 ### Content types — `Admin\ResourceController`
 
@@ -310,6 +327,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/SettingsAndModelsTest` | settings defaults/casting/cache, slugs, ordering, display helpers |
 | `Feature/Admin/AuthTest` | sign in/out, lockout, inactive users, password reset |
 | `Feature/Admin/SessionSecurityTest` | new password ends other sessions, own session kept, "sign out other devices" |
+| `Feature/Admin/TwoFactorTest` | 2FA setup (QR, confirm, recovery codes), code step at sign-in, no code reuse, expiry, rate limit, recovery codes once, turn off, "require" setting, Super Admin-only Security tab and reset, `rakiza:make-admin` reset |
 | `Feature/Admin/PermissionsTest` | Super Admin bypass, Viewer/Editor limits, publish permission, sidebar |
 | `Feature/Admin/ContentManagementTest` | CRUD for every content type, image upload/replace/remove, reorder, filters |
 | `Feature/Admin/UserManagementTest` | user rules (no self-promotion, last Super Admin) |
@@ -408,7 +426,8 @@ No queue worker is required; the cron line above is.
 | "This page expired" (419) | The CSRF token/session expired: refresh. Check `SESSION_DOMAIN` / HTTPS settings in production. |
 | Emails not sent | Check `MAIL_*`; locally they are in today's `storage/logs/laravel-YYYY-MM-DD.log`. Contact messages are saved regardless. |
 | An error alert email arrived | Open today's log in `storage/logs/`, search for the time in the email; the full error with its stack trace is there. |
-| Nobody can sign in | `php artisan rakiza:make-admin you@example.com` — creates/resets an active Super Admin and prints a new password. |
+| Nobody can sign in | `php artisan rakiza:make-admin you@example.com` — creates/resets an active Super Admin, prints a new password and switches two-step sign-in off for it. |
+| Two-step codes always rejected | The server clock is off: TOTP allows ±30 s. Check `date` on the server (use NTP). |
 | Changes in `.env` ignored in production | `php artisan optimize:clear` then `php artisan optimize` (config is cached). |
 
 ---

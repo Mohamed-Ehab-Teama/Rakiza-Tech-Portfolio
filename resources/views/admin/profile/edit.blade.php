@@ -70,6 +70,76 @@
     </div>
   </form>
 
+  {{-- Two-step sign-in (Admin\TwoFactorController). Errors use the "twofactor" bag. --}}
+  @php($setup = \App\Http\Controllers\Admin\TwoFactorController::setupFor($user))
+  <section class="form panel" id="two-factor" aria-labelledby="two-factor-title">
+    <div class="form-section">
+      <h2 class="form-section__title" id="two-factor-title">Two-step sign-in</h2>
+
+      @if ($user->hasTwoFactor())
+        <p class="two-factor__status"><span class="badge badge--live">On</span> Since {{ $user->two_factor_confirmed_at->format('j M Y') }}. Signing in asks for a code from your authenticator app.</p>
+      @elseif ($setup)
+        <p class="two-factor__status"><span class="badge badge--draft">Almost done</span> Finish the steps below to turn it on.</p>
+      @else
+        <p class="form-help">Protect your account with a second step: after your password, a 6-digit code from an app on your phone (Google Authenticator, Microsoft Authenticator, 1Password…). A stolen password alone is then not enough.</p>
+      @endif
+
+      @if (session('recovery_codes'))
+        <p class="form-help"><strong>Your recovery codes — save them now (print them or keep them in a password manager).</strong> Each one lets you sign in once without your phone. They are not shown again.</p>
+        <ul class="two-factor__codes">
+          @foreach (session('recovery_codes') as $code)
+            <li>{{ $code }}</li>
+          @endforeach
+        </ul>
+      @endif
+
+      @if ($setup)
+        <div class="two-factor__setup">
+          <div class="two-factor__qr">{!! $setup['qr'] !!}</div>
+          <ol class="two-factor__steps">
+            <li>Open your authenticator app and add an account (usually a <strong>+</strong> button).</li>
+            <li>Scan this QR code. No camera? Type this key instead: <span class="two-factor__secret">{{ $setup['secret'] }}</span></li>
+            <li>Type the 6-digit code the app shows:</li>
+          </ol>
+        </div>
+        <form method="POST" action="{{ route('admin.profile.two-factor.confirm') }}" novalidate>
+          @csrf
+          <div class="two-factor__actions">
+            <div class="form-field">
+              <label class="form-label" for="two_factor_code">Code from your app</label>
+              <input class="input @error('code', 'twofactor') is-invalid @enderror" id="two_factor_code" name="code" inputmode="numeric" maxlength="7" autocomplete="one-time-code"
+                     @error('code', 'twofactor') aria-invalid="true" aria-describedby="two-factor-code-error" @enderror>
+              @error('code', 'twofactor')<p class="form-error" id="two-factor-code-error">{{ $message }}</p>@enderror
+            </div>
+            <button class="btn btn--primary" type="submit">Turn on</button>
+          </div>
+        </form>
+      @endif
+
+      {{-- Password-checked actions: start setup / new recovery codes / turn off. --}}
+      <form class="two-factor__form" method="POST" novalidate>
+        @csrf
+        <div class="two-factor__actions">
+          <div class="form-field">
+            <label class="form-label" for="two_factor_password">Your password</label>
+            <input class="input @error('two_factor_password', 'twofactor') is-invalid @enderror" type="password" id="two_factor_password" name="two_factor_password" autocomplete="current-password"
+                   @error('two_factor_password', 'twofactor') aria-invalid="true" aria-describedby="two-factor-password-error" @enderror>
+            @error('two_factor_password', 'twofactor')<p class="form-error" id="two-factor-password-error">{{ $message }}</p>@enderror
+          </div>
+          @if ($user->hasTwoFactor())
+            <button class="btn btn--ghost" type="submit" formaction="{{ route('admin.profile.two-factor.codes') }}">New recovery codes</button>
+            <button class="btn btn--danger" type="submit" formaction="{{ route('admin.profile.two-factor.disable') }}" name="_method" value="DELETE">Turn off</button>
+          @elseif ($setup)
+            <button class="btn btn--ghost" type="submit" formaction="{{ route('admin.profile.two-factor.enable') }}">New QR code</button>
+            <button class="btn btn--ghost" type="submit" formaction="{{ route('admin.profile.two-factor.disable') }}" name="_method" value="DELETE">Cancel setup</button>
+          @else
+            <button class="btn btn--primary" type="submit" formaction="{{ route('admin.profile.two-factor.enable') }}">Set up two-step sign-in</button>
+          @endif
+        </div>
+      </form>
+    </div>
+  </section>
+
   {{-- ProfileController@signOutOtherDevices --}}
   <form class="form panel" method="POST" action="{{ route('admin.profile.sign-out-others') }}" novalidate>
     @csrf

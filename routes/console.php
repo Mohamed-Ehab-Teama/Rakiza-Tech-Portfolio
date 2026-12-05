@@ -15,7 +15,7 @@ use Spatie\Permission\Models\Role;
 |
 | Creates the account if it does not exist (or updates it if it does),
 | switches it on, makes it a Super Admin and gives it a NEW random password,
-| printed once. Use it when nobody can sign in any more.
+| printed once. It also switches two-step sign-in off for that account. Use it when nobody can sign in any more.
 */
 Artisan::command('rakiza:make-admin {email} {--name=}', function (string $email) {
     if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -41,9 +41,14 @@ Artisan::command('rakiza:make-admin {email} {--name=}', function (string $email)
     $user->email_verified_at ??= now();
     $user->save();
     $user->syncRoles([config('access.super_admin')]);
+    $hadTwoFactor = $user->hasTwoFactor();
+    $user->disableTwoFactor();   // a lost phone must not lock the owner out
 
     $this->info(($isNew ? 'Created' : 'Updated')." Super Admin: {$user->email}");
     $this->warn("New password (shown only now): {$password}");
+    if ($hadTwoFactor) {
+        $this->line('Two-step sign-in was switched off for this account; turn it on again in My profile.');
+    }
     $this->line('Sign in at '.route('admin.login').' and change it under "My profile".');
 
     return 0;

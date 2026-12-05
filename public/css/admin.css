@@ -506,6 +506,34 @@ tr.is-drop-below > * { box-shadow: inset 0 -2px 0 var(--accent); }
 .flash--success .icon { color: var(--term); }
 .flash--error { border-color: rgba(var(--danger-rgb), 0.5); }
 .flash--error .icon { color: var(--danger); }
+.flash--warning { border-color: var(--warn); }
+.flash--warning .icon { color: var(--warn); }
+
+/* --------------------------------------------------------------------------
+   Two-step sign-in (My profile)
+   -------------------------------------------------------------------------- */
+.two-factor__status { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 var(--sp-3); }
+.two-factor__setup { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: flex-start; margin-bottom: var(--sp-3); }
+/* The QR code stays black on white in every theme, so phone cameras can read it. */
+.two-factor__qr { flex: none; padding: 0.6rem; border-radius: var(--r-md); background: #fff; line-height: 0; }
+.two-factor__qr svg { width: 180px; height: 180px; }
+.two-factor__steps { flex: 1 1 16rem; margin: 0; padding-left: 1.2rem; color: var(--text-dim); }
+.two-factor__steps li + li { margin-top: 0.4rem; }
+.two-factor__secret { font-family: var(--font-mono); letter-spacing: 0.04em; color: var(--text); overflow-wrap: anywhere; }
+.two-factor__codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.4rem 1rem;
+  margin: 0 0 var(--sp-3);
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--warn);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  list-style: none;
+}
+.two-factor__form { margin-top: var(--sp-4); }
+.two-factor__actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; }
+.two-factor__actions .form-field { flex: 1 1 14rem; margin: 0; }
 
 .admin-toast {
   position: fixed;

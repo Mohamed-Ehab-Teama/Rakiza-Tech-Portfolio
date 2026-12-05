@@ -32,7 +32,7 @@ class UserController extends Controller implements HasMiddleware
         return [
             new Middleware('can:users.view', only: ['index']),
             new Middleware('can:users.create', only: ['create', 'store']),
-            new Middleware('can:users.update', only: ['edit', 'update']),
+            new Middleware('can:users.update', only: ['edit', 'update', 'resetTwoFactor']),
             new Middleware('can:users.delete', only: ['destroy']),
         ];
     }
@@ -151,6 +151,22 @@ class UserController extends Controller implements HasMiddleware
         });
 
         return redirect()->route('admin.users.index')->with('success', "User \"{$user->name}\" was saved.");
+    }
+
+    /**
+     * Switch two-step sign-in off for someone who lost their phone and their
+     * recovery codes. Super Admins only; they can then sign in with just the
+     * password and set it up again.
+     */
+    public function resetTwoFactor(Request $request, User $user): RedirectResponse
+    {
+        abort_unless($request->user()->isSuperAdmin(), 403, 'Only a Super Admin can reset two-step sign-in.');
+        abort_unless($user->hasTwoFactor(), 404);
+
+        $user->disableTwoFactor();
+        ActivityLog::record('two_factor_disabled', $user, description: "Turned off two-step sign-in for {$user->name}");
+
+        return redirect()->route('admin.users.edit', $user)->with('success', "Two-step sign-in was turned off for {$user->name}. They can set it up again in My profile.");
     }
 
     public function destroy(Request $request, User $user): RedirectResponse

@@ -48,6 +48,7 @@
                   {{ $user->name }}
                 @endif
                 @if (auth()->user()->is($user))<span class="badge">you</span>@endif
+                @if ($user->hasTwoFactor())<span class="badge badge--live" title="Two-step sign-in is on">2-step</span>@endif
               </span>
             </td>
             <td data-label="Email">{{ $user->email }}</td>

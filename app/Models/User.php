@@ -17,7 +17,7 @@ use Spatie\Permission\Traits\HasRoles;
  * (HasRoles): $user->assignRole('Editor'), $user->can('projects.update').
  */
 #[Fillable(['name', 'email', 'password', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -30,6 +30,9 @@ class User extends Authenticatable
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -37,6 +40,23 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->hasRole(config('access.super_admin'));
+    }
+
+    /** Has this user switched on two-step sign-in (and confirmed it with a code)? */
+    public function hasTwoFactor(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
+    }
+
+    /** Switch two-step sign-in off (by the user, an admin, or rakiza:make-admin). */
+    public function disableTwoFactor(): void
+    {
+        $this->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_last_window' => null,
+        ])->save();
     }
 
     public function scopeActive(Builder $query): Builder

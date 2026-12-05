@@ -354,6 +354,19 @@ return [
             ],
         ],
 
+        // "super_admin_only": the tab is shown to, and saved by, Super Admins only.
+        'security' => [
+            'label' => 'Security',
+            'description' => 'Sign-in rules for everyone who uses this dashboard.',
+            'super_admin_only' => true,
+            'fields' => [
+                'require_two_factor' => [
+                    'label' => 'Require two-step sign-in', 'type' => 'boolean', 'default' => false,
+                    'help' => 'When on, anyone without two-step sign-in is sent to My profile to set it up before they can use the dashboard. Turn it on for yourself first.',
+                ],
+            ],
+        ],
+
     ],
 
 ];

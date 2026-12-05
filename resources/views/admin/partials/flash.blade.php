@@ -5,6 +5,12 @@
     <span>{{ session('success') }}</span>
   </div>
 @endif
+@if (session('warning'))
+  <div class="flash flash--warning" role="status">
+    @include('admin.partials.icon', ['name' => 'shield'])
+    <span>{{ session('warning') }}</span>
+  </div>
+@endif
 @if (session('error'))
   <div class="flash flash--error" role="alert">
     @include('admin.partials.icon', ['name' => 'x'])

@@ -103,4 +103,20 @@
       <a class="btn btn--ghost" href="{{ route('admin.users.index') }}">Cancel</a>
     </div>
   </form>
+
+  {{-- UserController@resetTwoFactor: for someone who lost their phone and recovery codes. --}}
+  @if ($isEdit && ! $isSelf && $user->hasTwoFactor() && auth()->user()->isSuperAdmin())
+    <form class="form panel" method="POST" action="{{ route('admin.users.two-factor.reset', $user) }}"
+          data-confirm="Turn off two-step sign-in for {{ $user->name }}? They will sign in with just their password until they set it up again.">
+      @csrf
+      @method('DELETE')
+      <div class="form-section">
+        <h2 class="form-section__title">Two-step sign-in</h2>
+        <p class="form-help">On since {{ $user->two_factor_confirmed_at->format('j M Y') }}. If {{ $user->name }} lost their phone and their recovery codes, turn it off so they can sign in, then ask them to set it up again in My profile.</p>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn--danger" type="submit">Turn off two-step sign-in</button>
+      </div>
+    </form>
+  @endif
 @endsection

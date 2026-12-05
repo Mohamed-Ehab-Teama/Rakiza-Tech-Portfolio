@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\PasswordResetController;
+use App\Http\Controllers\Admin\Auth\TwoFactorChallengeController;
 use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HelpController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkillCategoryController;
 use App\Http\Controllers\Admin\SkillController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebsiteController;
 use Illuminate\Support\Facades\Route;
@@ -41,13 +43,21 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
     Route::get('reset-password/{token}', [PasswordResetController::class, 'reset'])->name('password.reset');
     Route::post('reset-password', [PasswordResetController::class, 'update'])->name('password.update');
+
+    // Step 2 for accounts with two-step sign-in on (after the password).
+    Route::get('two-factor-challenge', [TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+    Route::post('two-factor-challenge', [TwoFactorChallengeController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('two-factor.verify');
 });
 
 // --- The dashboard (signed-in, active users) -------------------------------
 // "auth.session" (Laravel's AuthenticateSession) remembers the password each
 // session signed in with: when the password changes, every other open session
 // of that account is signed out on its next click.
-Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
+// "two-factor" (RequireTwoFactor) keeps users without two-step sign-in on
+// My profile while Settings → Security requires it.
+Route::middleware(['auth', 'auth.session', 'active', 'two-factor'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/', DashboardController::class)->name('dashboard');
@@ -58,6 +68,14 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::post('profile/sign-out-others', [ProfileController::class, 'signOutOtherDevices'])
         ->middleware('throttle:5,1')
         ->name('profile.sign-out-others');
+
+    // My profile → Two-step sign-in (Admin\TwoFactorController).
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('profile/two-factor', [TwoFactorController::class, 'enable'])->name('profile.two-factor.enable');
+        Route::post('profile/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('profile.two-factor.confirm');
+        Route::post('profile/two-factor/recovery-codes', [TwoFactorController::class, 'recoveryCodes'])->name('profile.two-factor.codes');
+        Route::delete('profile/two-factor', [TwoFactorController::class, 'disable'])->name('profile.two-factor.disable');
+    });
 
     // Content types that share one controller design (see Admin\ResourceController):
     // list, create, edit, delete, publish switch and drag & drop order.
@@ -94,6 +112,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::delete('messages/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
 
     Route::resource('users', UserController::class)->except('show');
+    Route::delete('users/{user}/two-factor', [UserController::class, 'resetTwoFactor'])->name('users.two-factor.reset');
     Route::resource('roles', RoleController::class)->except('show');
 
     Route::get('settings/{group?}', [SettingController::class, 'edit'])->name('settings.edit');

@@ -18,7 +18,7 @@ trait RecordsActivity
 
         static::updated(function ($model) {
             // Bookkeeping columns are not "changes" worth logging.
-            $changed = array_keys(Arr::except($model->getChanges(), ['updated_at', 'remember_token', 'last_login_at']));
+            $changed = array_keys(Arr::except($model->getChanges(), ['updated_at', 'remember_token', 'last_login_at', 'two_factor_last_window']));
             ActivityLog::record('updated', $model, $changed);
         });
 

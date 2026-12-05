@@ -57,6 +57,19 @@ class LoginController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+
+        // Two-step sign-in on: the password was right, now ask for the app's
+        // code (TwoFactorChallengeController) before signing in.
+        if ($user->hasTwoFactor()) {
+            $request->session()->put('two_factor.login', [
+                'id' => $user->id,
+                'remember' => $request->boolean('remember'),
+                'at' => now()->timestamp,
+            ]);
+
+            return redirect()->route('admin.two-factor.challenge');
+        }
+
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();   // new session id: protects against session fixation
 

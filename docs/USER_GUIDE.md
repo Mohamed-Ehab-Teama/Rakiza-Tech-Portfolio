@@ -9,12 +9,14 @@ This guide explains how to manage the Rakiza Tech website from its **dashboard**
 1. Open your website's address and add **/admin** at the end — for example `https://yourdomain.com/admin`.
 2. Type your **email** and **password**, then click **Sign in**.
 3. Tick **Keep me signed in** on your own computer if you do not want to sign in every time.
+4. If you turned on **two-step sign-in** (see *My profile*), open your authenticator app and type the **6-digit code** it shows, then click **Sign in**. The code changes every 30 seconds — always use the newest one. Lost your phone? Click *Lost your phone? Use a recovery code* and type one of your saved recovery codes.
 
 **Forgot your password?** Click **Forgot your password?** on the sign-in page, type your email and press the button. You will receive an email with a link (valid for 60 minutes). Open it, choose a new password and sign in.
 
 Good to know:
 
-- After **5 wrong attempts** the sign-in is paused for one minute. Wait and try again.
+- After **5 wrong attempts** the sign-in is paused for one minute. Wait and try again. The same is true for 5 wrong two-step codes.
+- The two-step code page is valid for 5 minutes; after that, start again with your password.
 - If you see *"This account is deactivated"*, an administrator has switched your account off. Ask them to switch it back on.
 - To **sign out**, click your initials in the top-right corner and choose **Sign out**.
 
@@ -154,7 +156,7 @@ Spam protection is built in: the form blocks robots and allows at most 5 message
 
 ## 10. Settings
 
-Settings has five tabs. Change what you need and click **Save** at the bottom of the tab.
+Settings has five tabs (six for Super Admins). Change what you need and click **Save** at the bottom of the tab.
 
 - **General** — company name, Arabic name (the animated name in the menu switches between both), tagline (used in the browser tab title), availability status (the small green status; leave empty to hide it), location and the **default color theme** for first-time visitors.
 - **Contact & social** — main and second email, phone, email notifications, and links to GitHub, LinkedIn, X, Facebook and Instagram. **Empty links are hidden** on the website.
@@ -163,6 +165,8 @@ Settings has five tabs. Change what you need and click **Save** at the bottom of
 - **Home page texts** — the headings and intros of every section: the hero headline and highlighted word, the typed phrases (**one per line**), the About text (with formatting), the **About code card** (the small code window next to the About text: its file name, role, focus, stack — one technology per line — and the grey comment; empty lines are left out), and the footer lines.
 - **SEO** — how the site looks in Google and when shared: page title, description, the **social sharing image** (1200 × 630 px is ideal), your Google Search Console verification code and an optional Google Analytics ID.
 - **Privacy policy** — the text of the **/privacy** page (linked in the footer and under the contact form). It uses the same formatting as the write-ups. A starting text is filled in; check that it matches how you work, and change the date at the top when you edit it.
+
+- **Security** (Super Admins only) — **Require two-step sign-in**: when on, anyone who has not set up two-step sign-in is sent to *My profile* to set it up before they can use the dashboard. Set it up for yourself first.
 
 > **Backups:** the website saves a copy of its database every night and keeps the last 14. If a backup fails, an email is sent to the main email (or the alert address your developer set).
 
@@ -173,6 +177,7 @@ Settings has five tabs. Change what you need and click **Save** at the bottom of
 - **New user**: fill in name, email, a password (at least 8 characters with letters and numbers), the **role**, and whether the account is switched on. Share the password privately; they can change it under *My profile*.
 - **Edit** a user to change their details, role or password, or to **switch the account off** (they can no longer sign in, but nothing is deleted).
 - **Delete** removes the account.
+- **2-step** next to a name means that person uses two-step sign-in. If they lost their phone **and** their recovery codes, a **Super Admin** can open *Edit* and click **Turn off two-step sign-in**; they then sign in with just their password and set it up again.
 
 Safety rules (they protect you from accidents):
 
@@ -224,6 +229,23 @@ Click your initials (top right) → **My profile** to change your name, email or
 - A **new password signs you out on all your other devices** (other browsers, phones, "Keep me signed in"). The browser you are using stays signed in. The same happens when an administrator gives you a new password.
 - **Sign out of all other devices** (under *Your other devices*) does that without changing your password — useful after signing in on a shared computer.
 
+### Two-step sign-in
+
+With two-step sign-in, signing in needs your password **and** a 6-digit code from an app on your phone, so a stolen password alone is not enough. Any authenticator app works: Google Authenticator, Microsoft Authenticator, 1Password, Authy…
+
+**Turn it on**
+
+1. *My profile* → **Two-step sign-in** → type your password → **Set up two-step sign-in**.
+2. In your authenticator app, add an account (usually a **+** button) and **scan the QR code**. No camera? Type the key shown next to it.
+3. Type the 6-digit code the app shows and click **Turn on**.
+4. **Save your 8 recovery codes** (print them or keep them in a password manager). Each one lets you sign in **once** without your phone. They are shown only this one time.
+
+**Later**
+
+- **New recovery codes** — makes 8 new ones; the old ones stop working. Do this when you have used some.
+- **Turn off** — signing in goes back to the password only. (If your team requires two-step sign-in, you will be asked to set it up again.)
+- **New phone?** Turn it off and on again, and scan the new QR code with the new phone.
+
 ## 16. Getting found on Google
 
 The website is already built for search engines: fast pages, a clear structure, a sitemap, descriptions and sharing images. You make the biggest difference with good content:
@@ -253,4 +275,10 @@ Check *Settings → Contact & social* (notifications on, correct main email). If
 The page was open for a long time. Go back, refresh the page and try again.
 
 **Nobody can sign in any more.**
-Use *Forgot your password?* first. If that does not help, your developer can create a new admin account with one command (see the developer guide).
+Use *Forgot your password?* first. If that does not help, your developer can create a new admin account with one command (see the developer guide). That command also switches two-step sign-in off for that account.
+
+**I lost my phone and my two-step recovery codes.**
+Ask a Super Admin to open *Users → Edit* on your account and click **Turn off two-step sign-in**. Then sign in with your password and set it up again on your new phone.
+
+**The two-step code is always "not correct".**
+The code depends on the time: make sure your phone's clock is set automatically. Use the newest code (not one that is about to disappear), and each code works only once.

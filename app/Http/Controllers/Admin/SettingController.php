@@ -16,7 +16,8 @@ use Illuminate\View\View;
 
 /**
  * Dashboard → Settings. One tab per group in config/settings.php
- * (General, Contact & social, Home page texts, SEO, Privacy policy).
+ * (General, Contact & social, Home page texts, SEO, Privacy policy, Security).
+ * Groups marked "super_admin_only" (Security) are hidden from everyone else.
  */
 class SettingController extends Controller implements HasMiddleware
 {
@@ -30,9 +31,9 @@ class SettingController extends Controller implements HasMiddleware
         ];
     }
 
-    public function edit(?string $group = null): View
+    public function edit(Request $request, ?string $group = null): View
     {
-        $groups = config('settings.groups');
+        $groups = $this->groupsFor($request);
         $group ??= array_key_first($groups);
         abort_unless(isset($groups[$group]), 404);
 
@@ -53,7 +54,7 @@ class SettingController extends Controller implements HasMiddleware
 
     public function update(Request $request, string $group): RedirectResponse
     {
-        $groups = config('settings.groups');
+        $groups = $this->groupsFor($request);
         abort_unless(isset($groups[$group]), 404);
         $fields = $groups[$group]['fields'];
 
@@ -88,6 +89,14 @@ class SettingController extends Controller implements HasMiddleware
         ActivityLog::record('updated', description: 'Updated settings: '.$groups[$group]['label']);
 
         return redirect()->route('admin.settings.edit', $group)->with('success', $groups[$group]['label'].' settings saved.');
+    }
+
+    /** The setting groups this user may see (Super Admin-only tabs removed for others). */
+    private function groupsFor(Request $request): array
+    {
+        $isSuperAdmin = $request->user()->isSuperAdmin();
+
+        return array_filter(config('settings.groups'), fn ($g) => $isSuperAdmin || empty($g['super_admin_only']));
     }
 
     /** Upload / remove an image setting (e.g. the social sharing image). */
