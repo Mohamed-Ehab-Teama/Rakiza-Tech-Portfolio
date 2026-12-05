@@ -197,6 +197,9 @@ The choice is remembered on that device. The dashboard has the same button. To c
 
 Click your initials (top right) → **My profile** to change your name, email or password. Changing your **email or password** asks for your **current password**, for your security.
 
+- A **new password signs you out on all your other devices** (other browsers, phones, "Keep me signed in"). The browser you are using stays signed in. The same happens when an administrator gives you a new password.
+- **Sign out of all other devices** (under *Your other devices*) does that without changing your password — useful after signing in on a shared computer.
+
 ## 16. Getting found on Google
 
 The website is already built for search engines: fast pages, a clear structure, a sitemap, descriptions and sharing images. You make the biggest difference with good content:

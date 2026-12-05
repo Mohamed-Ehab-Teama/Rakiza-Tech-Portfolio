@@ -186,7 +186,11 @@ Uploaded images are stored on the `public` disk (`storage/app/public/{projects,w
 
 ## 8. The dashboard
 
-Routes: `routes/admin.php` (loaded in `bootstrap/app.php` with prefix `/admin`, names `admin.*`). Guests are redirected to `admin.login`; signed-in pages use the `auth` + `active` middleware (`EnsureUserIsActive` signs out switched-off accounts).
+Routes: `routes/admin.php` (loaded in `bootstrap/app.php` with prefix `/admin`, names `admin.*`). Guests are redirected to `admin.login`; signed-in pages use the `auth` + `auth.session` + `active` middleware:
+
+- `auth.session` (Laravel's `AuthenticateSession`) stores the password hash in each session; when the password changes, every **other** session of that account is signed out on its next request. "Remember me" cookies also carry the hash, and a password change rotates `remember_token` (Profile, Users, password reset). Your own session survives because the middleware re-saves the hash after your request; a remember cookie on your own browser is renewed (`Auth::login($user, true)`).
+- *My profile → Sign out of all other devices* calls `Auth::logoutOtherDevices($password)` (re-hashes the same password).
+- `EnsureUserIsActive` signs out switched-off accounts.
 
 ### Content types — `Admin\ResourceController`
 
@@ -296,6 +300,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/ContactFormTest` | saving, validation, honeypot, no-JS redirect, rate limit, notification email |
 | `Feature/SettingsAndModelsTest` | settings defaults/casting/cache, slugs, ordering, display helpers |
 | `Feature/Admin/AuthTest` | sign in/out, lockout, inactive users, password reset |
+| `Feature/Admin/SessionSecurityTest` | new password ends other sessions, own session kept, "sign out other devices" |
 | `Feature/Admin/PermissionsTest` | Super Admin bypass, Viewer/Editor limits, publish permission, sidebar |
 | `Feature/Admin/ContentManagementTest` | CRUD for every content type, image upload/replace/remove, reorder, filters |
 | `Feature/Admin/UserManagementTest` | user rules (no self-promotion, last Super Admin) |

@@ -69,4 +69,24 @@
       <button class="btn btn--primary" type="submit">Save my profile</button>
     </div>
   </form>
+
+  {{-- ProfileController@signOutOtherDevices --}}
+  <form class="form panel" method="POST" action="{{ route('admin.profile.sign-out-others') }}" novalidate>
+    @csrf
+    <fieldset class="form-section">
+      <legend class="form-section__title">Your other devices</legend>
+      <p class="form-help">Signed in on a shared computer, or lost a phone? This signs you out everywhere except here. A new password does the same automatically.</p>
+      <div class="form-grid">
+        <div class="form-field form-field--half">
+          <label class="form-label" for="device_password">Your password</label>
+          <input class="input @error('device_password', 'devices') is-invalid @enderror" type="password" id="device_password" name="device_password" autocomplete="current-password"
+                 @error('device_password', 'devices') aria-invalid="true" aria-describedby="device-error" @enderror>
+          @error('device_password', 'devices')<p class="form-error" id="device-error">{{ $message }}</p>@enderror
+        </div>
+      </div>
+    </fieldset>
+    <div class="form-actions">
+      <button class="btn btn--ghost" type="submit">Sign out of all other devices</button>
+    </div>
+  </form>
 @endsection

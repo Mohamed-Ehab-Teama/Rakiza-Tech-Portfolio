@@ -41,7 +41,10 @@ Route::middleware('guest')->group(function () {
 });
 
 // --- The dashboard (signed-in, active users) -------------------------------
-Route::middleware(['auth', 'active'])->group(function () {
+// "auth.session" (Laravel's AuthenticateSession) remembers the password each
+// session signed in with: when the password changes, every other open session
+// of that account is signed out on its next click.
+Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('/', DashboardController::class)->name('dashboard');
@@ -49,6 +52,9 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('profile/sign-out-others', [ProfileController::class, 'signOutOtherDevices'])
+        ->middleware('throttle:5,1')
+        ->name('profile.sign-out-others');
 
     // Content types that share one controller design (see Admin\ResourceController):
     // list, create, edit, delete, publish switch and drag & drop order.

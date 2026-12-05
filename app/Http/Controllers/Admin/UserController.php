@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
@@ -136,7 +137,10 @@ class UserController extends Controller implements HasMiddleware
                 'is_active' => $active,
             ]);
             if (! empty($data['password'])) {
+                // A new password signs this user out everywhere: their open
+                // sessions (auth.session middleware) and "keep me signed in" devices.
                 $user->password = $data['password'];
+                $user->setRememberToken(Str::random(60));
             }
             $user->save();
 

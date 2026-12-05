@@ -237,6 +237,7 @@ body.admin {
   padding: clamp(1rem, 2.4vw, 1.6rem);
 }
 .panel--flush { padding: 0; overflow: hidden; }
+.form.panel + .form.panel { margin-top: var(--sp-5); }   /* two forms in a row, e.g. My profile */
 .panel__head {
   display: flex;
   align-items: baseline;
