@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactMessageRequest;
+use App\Models\Client;
 use App\Models\Metric;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\SkillCategory;
+use App\Models\Testimonial;
 use App\Models\Website;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -31,6 +33,8 @@ class HomeController extends Controller
             'projects' => $projects,
             'projectCount' => Project::published()->count(),
             'websites' => Website::published()->ordered()->get(),
+            'testimonials' => Testimonial::published()->ordered()->get(),
+            'clients' => Client::published()->ordered()->get(),
             'categories' => $categories,
             'marqueeRows' => $this->marqueeRows($categories),
             'proficiency' => $this->proficiency($categories),

@@ -21,7 +21,7 @@ Good to know:
 ## 2. The dashboard at a glance
 
 - **Left menu** — every area you are allowed to use. You only see what your role allows (see *Roles & permissions*).
-  - **Content**: Projects, Websites, Services, Skill categories, Skills, Numbers.
+  - **Content**: Projects, Websites, Services, Skill categories, Skills, Numbers, Testimonials, Client logos.
   - **Inbox**: Messages (a number shows how many are unread).
   - **Administration**: Users, Roles, Settings, Activity.
 - **Top bar** — the page name, the **color theme** button (the half-filled circle) and your **account menu** (My profile, Help, Sign out).
@@ -31,7 +31,7 @@ On a phone, open the menu with the **☰** button in the top-left corner.
 
 ## 3. Working with lists
 
-Projects, Websites, Services, Skill categories, Skills and Numbers all work the same way.
+Projects, Websites, Services, Skill categories, Skills, Numbers, Testimonials and Client logos all work the same way.
 
 | What you want | How |
 |---|---|
@@ -117,6 +117,15 @@ Numbers appear in two places, chosen with **Where it appears**:
 
 **Number**, **Decimals**, **Before the number** and **After the number** control how it looks: `12400` with `+` after it shows as **12,400+**; `99.98` with 2 decimals and `%` shows as **99.98%**. Numbers count up when visitors scroll to them.
 
+## 8b. Testimonials & client logos
+
+Both appear in the **"What clients say"** section of the home page (after *Websites we launched*). The section only shows once at least one testimonial or logo is **published**. Its heading, intro and the *Trusted by* label are in **Settings → Home page texts**.
+
+- **Testimonials** — what a client said: **name**, **job title**, **company**, an optional round **photo** (without one, their initials are shown), the **quote** (their own words, no quotation marks — they are added for you) and optional **stars** (1–5).
+- **Client logos** — the **company name**, the **logo** (a PNG with a transparent background looks best, up to 1 MB) and optionally **their website** (the logo becomes a link). Logos are shown in grey and get their colors when the mouse is over them. Without a logo, the name is shown.
+
+> Only publish quotes and logos the client agreed to share.
+
 ## 9. Messages
 
 Everything visitors send with the contact form arrives in **Messages**.
@@ -169,7 +178,7 @@ A **role** is a set of permissions, and every user has one role. Three roles com
 | Role | Can do |
 |---|---|
 | **Super Admin** | Everything, always. This role is protected and cannot be edited or deleted. |
-| **Editor** | Add, edit, publish and delete all content (projects, websites, services, skills, numbers), handle messages and read the activity log. Cannot manage users, roles or settings. |
+| **Editor** | Add, edit, publish and delete all content (projects, websites, services, skills, numbers, testimonials, client logos), handle messages and read the activity log. Cannot manage users, roles or settings. |
 | **Viewer** | Look at the content and read messages, without changing anything. |
 
 To make your own role, open **Roles → New role**, give it a name and tick the permissions in the table:

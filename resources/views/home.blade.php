@@ -30,6 +30,10 @@
     @include('sections.websites')
   @endif
 
+  @if ($testimonials->isNotEmpty() || $clients->isNotEmpty())
+    @include('sections.testimonials')
+  @endif
+
   @include('sections.metrics')
 
   @if ($categories->isNotEmpty())

@@ -31,6 +31,8 @@ return [
         'services' => ['label' => 'Services', 'actions' => ['view', 'create', 'update', 'delete', 'publish']],
         'skills' => ['label' => 'Skills & stack', 'actions' => ['view', 'create', 'update', 'delete', 'publish']],
         'metrics' => ['label' => 'Numbers', 'actions' => ['view', 'create', 'update', 'delete', 'publish']],
+        'testimonials' => ['label' => 'Testimonials', 'actions' => ['view', 'create', 'update', 'delete', 'publish']],
+        'clients' => ['label' => 'Client logos', 'actions' => ['view', 'create', 'update', 'delete', 'publish']],
         'messages' => ['label' => 'Messages', 'actions' => ['view', 'update', 'delete']],
         'settings' => ['label' => 'Settings', 'actions' => ['view', 'update']],
         'users' => ['label' => 'Users', 'actions' => ['view', 'create', 'update', 'delete']],
@@ -50,11 +52,11 @@ return [
     'default_roles' => [
         'Editor' => [
             'projects.*', 'websites.*', 'services.*', 'skills.*', 'metrics.*',
-            'messages.*', 'activity.view',
+            'testimonials.*', 'clients.*', 'messages.*', 'activity.view',
         ],
         'Viewer' => [
             'projects.view', 'websites.view', 'services.view', 'skills.view',
-            'metrics.view', 'messages.view',
+            'metrics.view', 'testimonials.view', 'clients.view', 'messages.view',
         ],
     ],
 

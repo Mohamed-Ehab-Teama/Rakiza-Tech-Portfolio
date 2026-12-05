@@ -1,0 +1,29 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Models\Testimonial;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Testimonial>
+ */
+class TestimonialFactory extends Factory
+{
+    public function definition(): array
+    {
+        return [
+            'name' => fake()->name(),
+            'role' => fake()->randomElement(['Owner', 'Manager', 'Founder']),
+            'company' => fake()->company(),
+            'quote' => fake()->sentence(18),
+            'rating' => 5,
+            'is_published' => true,
+        ];
+    }
+
+    public function draft(): static
+    {
+        return $this->state(['is_published' => false]);
+    }
+}

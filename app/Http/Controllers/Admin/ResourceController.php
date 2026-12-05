@@ -326,6 +326,12 @@ abstract class ResourceController extends Controller implements HasMiddleware
                 Storage::disk('public')->delete($current);
             }
 
+            // 'optimize' => false keeps the file exactly as uploaded (e.g. logos,
+            // whose transparent background the optimizer would turn white).
+            if (($field['optimize'] ?? true) === false) {
+                return $request->file($name)->store($field['directory'] ?? 'uploads', 'public');
+            }
+
             return app(ImageOptimizer::class)->store($request->file($name), $field['directory'] ?? 'uploads');
         }
 

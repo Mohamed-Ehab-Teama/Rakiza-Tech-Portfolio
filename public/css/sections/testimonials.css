@@ -1,0 +1,120 @@
+/* ==========================================================================
+   testimonials.css — "What clients say" (sections/testimonials.blade.php)
+   A row of client logos, then quote cards.
+   ========================================================================== */
+
+.testimonials { overflow: hidden; }
+
+.testimonials__ghost {
+  top: clamp(-2rem, 1vw, 1rem);
+  right: var(--gutter);
+  font-family: var(--font-display, inherit);
+}
+
+/* --- Client logos ---------------------------------------------------------- */
+.testimonials__clients {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-4) var(--sp-6);
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: var(--sp-5) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.testimonials__clients-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.testimonials__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-5) clamp(1.5rem, 4vw, 3rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.testimonials__logo a { display: block; }
+/* One quiet color until hover, so mixed logos look like one row */
+.testimonials__logo img {
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.65;
+  transition: filter var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+}
+.testimonials__logo:hover img,
+.testimonials__logo a:focus-visible img { filter: none; opacity: 1; }
+.testimonials__logo-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  transition: color var(--dur-2) var(--ease-out);
+}
+.testimonials__logo:hover .testimonials__logo-name { color: var(--text); }
+
+/* --- Quote cards ------------------------------------------------------------ */
+.testimonials__grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--sp-5);
+  grid-template-columns: 1fr;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+@media (min-width: 720px)  { .testimonials__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1080px) { .testimonials__grid { grid-template-columns: repeat(3, 1fr); } }
+
+.testimonials__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+
+.testimonials__stars { margin: 0; letter-spacing: 0.15em; color: var(--text-faint); }
+.testimonials__stars .is-on { color: var(--warn); }
+
+.testimonials__quote { margin: 0; flex: 1; }
+.testimonials__quote p {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+.testimonials__quote p::before { content: "\201C"; color: var(--accent); margin-inline-end: 0.1em; }
+.testimonials__quote p::after { content: "\201D"; color: var(--accent); margin-inline-start: 0.1em; }
+
+.testimonials__who {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+.testimonials__avatar {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.testimonials__avatar--initials {
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--grad, var(--accent));
+}
+.testimonials__name { display: block; font-weight: 600; color: var(--text); }
+.testimonials__byline { display: block; font-size: 0.75rem; color: var(--text-faint); }

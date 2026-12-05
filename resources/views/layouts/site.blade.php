@@ -77,6 +77,7 @@
     <link rel="stylesheet" href="{{ asset('css/sections/services.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/sections/work.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/sections/websites.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/sections/testimonials.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/sections/metrics.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/sections/stack.css') }}" />
     <link rel="stylesheet" href="{{ asset('css/sections/terminal.css') }}" />

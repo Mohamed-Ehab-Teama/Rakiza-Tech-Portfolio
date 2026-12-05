@@ -223,6 +223,20 @@ return [
                     'default' => 'Live sites we designed, built and shipped for our clients — fast, responsive and easy for them to run.',
                     'rules' => ['nullable', 'string', 'max:400'],
                 ],
+                'testimonials_title' => [
+                    'label' => 'Testimonials — heading', 'type' => 'text', 'default' => 'What clients say.',
+                    'rules' => ['required', 'string', 'max:120'],
+                ],
+                'testimonials_intro' => [
+                    'label' => 'Testimonials — intro', 'type' => 'textarea',
+                    'default' => 'Clinics, stores and academies that trusted us with their websites and systems.',
+                    'rules' => ['nullable', 'string', 'max:400'],
+                ],
+                'clients_label' => [
+                    'label' => 'Client logos — label', 'type' => 'text', 'default' => 'Trusted by',
+                    'rules' => ['nullable', 'string', 'max:60'],
+                    'help' => 'The small label in front of the row of client logos.',
+                ],
                 'metrics_title' => [
                     'label' => 'Numbers dashboard — heading', 'type' => 'text', 'default' => 'By the numbers.',
                     'rules' => ['required', 'string', 'max:120'],

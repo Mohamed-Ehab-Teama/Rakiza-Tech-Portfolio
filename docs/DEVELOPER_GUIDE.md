@@ -59,7 +59,7 @@ Laragon creates the site `http://rakiza-tech-landing-page.test`. Its **document 
 | `RolesAndPermissionsSeeder` | All permissions from `config/access.php`, roles Super Admin / Editor / Viewer | always |
 | `AdminUserSeeder` | The first Super Admin from `.env` | always |
 | `ContentSeeder` | Services, projects, skill categories + skills, numbers (the original site's content) — only into **empty** tables | always |
-| `DemoSeeder` | 3 sample websites, 2 sample messages | **local environment only** |
+| `DemoSeeder` | 3 sample websites, 3 testimonials, 4 client names, 2 sample messages | **local environment only** |
 
 All seeders are safe to run again (`php artisan db:seed`).
 
@@ -124,7 +124,7 @@ tests/Feature, tests/Unit
 
 ## 4. How the public site works
 
-1. `GET /` → `HomeController` loads **published** records, already ordered: services, featured projects, websites, skill categories with skills, numbers; plus data for the terminal.
+1. `GET /` → `HomeController` loads **published** records, already ordered: services, featured projects, websites, testimonials, client logos, skill categories with skills, numbers; plus data for the terminal.
 2. `home.blade.php` extends `layouts/site.blade.php` and includes the sections. **A section with nothing published is left out.**
 3. Texts, contact details and social links come from **settings** via `setting('key')`. The About section's code card is built from `about_card_*` settings (file name, role, focus, stack lines — 3 per row, max 12 — comment) plus name / location / availability; empty values drop their line.
 4. In the browser, `public/js/main.js` boots every section module. JavaScript reads its data from the page rather than hard-coding it:
@@ -146,6 +146,8 @@ Text typed in the dashboard is always escaped with `{{ }}`. The two Markdown fie
 | `websites` | `Website` | `url`, `status` (live / in_progress / archived), `screenshot_path`, `launched_on` |
 | `services` | `Service` | `visual` (code / app / chart / db / cli), `tags`, `is_wide` |
 | `skill_categories`, `skills` | `SkillCategory`, `Skill` | skill: `level` (bar), `marquee_row` (0 / 1 / 2), `show_in_card`; deleting a category cascades |
+| `testimonials` | `Testimonial` | `name`, `role`, `company`, `quote`, `rating` (1–5 or null), `photo_path`; accessors `photo_url`, `byline`, `initials` |
+| `clients` | `Client` | `name`, `logo_path` (stored as uploaded: `'optimize' => false`), `url` |
 | `metrics` | `Metric` | `group` highlight / dashboard, `value`, `decimals`, `prefix`, `suffix`, `badge`, `note`, `trend`, `color` |
 | `contact_messages` | `ContactMessage` | `read_at` null = unread; optional `phone`, `service`, `budget`, `timeline` |
 | `settings` | `Setting` | key → value (see §6) |
@@ -196,7 +198,7 @@ Routes: `routes/admin.php` (loaded in `bootstrap/app.php` with prefix `/admin`, 
 
 ### Content types — `Admin\ResourceController`
 
-Projects, Websites, Services, Skill categories, Skills and Numbers share **one base controller** and **two views** (`admin/resources/index.blade.php`, `form.blade.php`, plus `field.blade.php`). A child controller only *describes* its content:
+Projects, Websites, Services, Skill categories, Skills, Numbers, Testimonials and Client logos share **one base controller** and **two views** (`admin/resources/index.blade.php`, `form.blade.php`, plus `field.blade.php`). A child controller only *describes* its content:
 
 ```php
 class WebsiteController extends ResourceController
@@ -229,7 +231,7 @@ class WebsiteController extends ResourceController
 
 The base class provides: list with search / status filter / pagination, create & edit forms grouped by `section`, validation from each field's `rules`, image upload / replace / remove (`type => image`, `directory`), comma-separated tags → array, the publish switch, drag & drop ordering (`POST …/reorder` with `{ids: […]}`), delete, flash messages, and **permission middleware for every action** (`HasMiddleware`). Optional hooks: `searchable()`, `listQuery()`, `beforeSave()`, `publicUrl()`, `publishable()`, `sortable()`.
 
-Field types: `text`, `textarea`, `markdown`, `number` (`step`), `url`, `email`, `date`, `select` (`options`), `boolean`, `tags`, `image`. Widths: `full` (default), `half`, `quarter`. A field with `'publish' => true` is only shown to users with `{area}.publish`; without it, new records are saved as drafts and edits never change `is_published`.
+Field types: `text`, `textarea`, `markdown`, `number` (`step`), `url`, `email`, `date`, `select` (`options`), `boolean`, `tags`, `image` (`directory`; `'optimize' => false` keeps the file exactly as uploaded, e.g. transparent logos). Widths: `full` (default), `half`, `quarter`. A field with `'publish' => true` is only shown to users with `{area}.publish`; without it, new records are saved as drafts and edits never change `is_published`.
 
 ### Other areas
 
@@ -246,7 +248,7 @@ Field types: `text`, `textarea`, `markdown`, `number` (`step`), `url`, `email`, 
 
 Views live in `resources/views/admin/`; styles in `public/css/admin.css`; behaviour in `public/js/admin/admin.js` (theme menu, mobile sidebar, delete confirmations, password show/hide, image preview, permission "All" boxes, drag & drop + arrow-button ordering). Everything works without JavaScript except ordering.
 
-**Add a content type** (example: *Testimonials*):
+**Add a content type** (Testimonials was built exactly this way — see `TestimonialController`):
 
 1. Migration + model (use `Sortable`, `Publishable`, `RecordsActivity`) + factory.
 2. Add an area to `config/access.php` (`'testimonials' => ['label' => 'Testimonials', 'actions' => [...]]`) and run `php artisan db:seed --class=RolesAndPermissionsSeeder`. Add it to the roles in `default_roles` if wanted.
@@ -310,6 +312,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/Admin/ContentManagementTest` | CRUD for every content type, image upload/replace/remove, reorder, filters |
 | `Feature/Admin/UserManagementTest` | user rules (no self-promotion, last Super Admin) |
 | `Feature/Admin/AdminAreasTest` | roles, settings (incl. image), messages, profile, help, activity |
+| `Feature/TestimonialsTest` | testimonials and client logos: section visibility, order, escaping, dashboard CRUD, logo kept as uploaded, permissions |
 | `Feature/MakeAdminCommandTest` | the rescue command |
 | `Feature/BackupCommandTest` | backup file, keeping the newest N, failure log + email, schedule |
 | `Feature/SecurityHeadersTest` | security headers on pages and errors |
@@ -359,7 +362,7 @@ Works on any PHP 8.3 host with MySQL (VPS, cPanel…).
     On cPanel: *Cron Jobs* → "Once per minute". Check it with `php artisan schedule:list`.
 11. Set `ALERT_EMAIL` (or leave it empty to use the main email from *Settings*) and make sure `MAIL_*` works — alerts are emails.
 
-Updating later: pull the code → `composer install --no-dev -o` → `php artisan migrate --force` → `php artisan optimize`.
+Updating later: pull the code → `composer install --no-dev -o` → `php artisan migrate --force` → `php artisan db:seed --class=RolesAndPermissionsSeeder --force` (creates permissions for new dashboard areas; it also resets the *Editor* and *Viewer* roles to their defaults from `config/access.php`, custom roles are untouched) → `php artisan optimize`.
 
 No queue worker is required; the cron line above is.
 

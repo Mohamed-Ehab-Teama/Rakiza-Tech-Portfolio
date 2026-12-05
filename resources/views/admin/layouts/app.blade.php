@@ -17,6 +17,8 @@
             ['Skill categories', 'admin.skill_categories.index', 'cpu', 'skills.view', 'admin.skill_categories.*'],
             ['Skills', 'admin.skills.index', 'cpu', 'skills.view', 'admin.skills.*'],
             ['Numbers', 'admin.metrics.index', 'chart', 'metrics.view', 'admin.metrics.*'],
+            ['Testimonials', 'admin.testimonials.index', 'quote', 'testimonials.view', 'admin.testimonials.*'],
+            ['Client logos', 'admin.clients.index', 'briefcase', 'clients.view', 'admin.clients.*'],
         ],
         'Inbox' => [
             ['Messages', 'admin.messages.index', 'mail', 'messages.view', 'admin.messages.*'],

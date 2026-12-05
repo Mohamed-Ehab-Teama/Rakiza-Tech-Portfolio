@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\Auth\PasswordResetController;
+use App\Http\Controllers\Admin\ClientController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HelpController;
 use App\Http\Controllers\Admin\MessageController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SkillCategoryController;
 use App\Http\Controllers\Admin\SkillController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebsiteController;
 use Illuminate\Support\Facades\Route;
@@ -65,6 +67,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         'skill-categories' => SkillCategoryController::class,
         'skills' => SkillController::class,
         'metrics' => MetricController::class,
+        'testimonials' => TestimonialController::class,
+        'clients' => ClientController::class,
     ];
     foreach ($resources as $uri => $controller) {
         $name = str_replace('-', '_', $uri);

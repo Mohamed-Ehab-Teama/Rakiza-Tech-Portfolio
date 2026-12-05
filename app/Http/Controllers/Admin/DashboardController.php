@@ -8,6 +8,7 @@ use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Skill;
+use App\Models\Testimonial;
 use App\Models\Website;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -26,6 +27,7 @@ class DashboardController extends Controller
             'websites' => [Website::class, 'Websites', 'admin.websites.index'],
             'services' => [Service::class, 'Services', 'admin.services.index'],
             'skills' => [Skill::class, 'Skills', 'admin.skills.index'],
+            'testimonials' => [Testimonial::class, 'Testimonials', 'admin.testimonials.index'],
         ];
         foreach ($areas as $area => [$model, $label, $route]) {
             if (Gate::allows("{$area}.view")) {

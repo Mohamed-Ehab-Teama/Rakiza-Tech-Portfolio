@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Client;
 use App\Models\ContactMessage;
+use App\Models\Testimonial;
 use App\Models\Website;
 use Illuminate\Database\Seeder;
 
@@ -28,6 +30,27 @@ class DemoSeeder extends Seeder
                     'description' => $description, 'status' => $status, 'launched_on' => $launched,
                     'is_published' => true, 'sort_order' => $i + 1,
                 ]);
+            }
+        }
+
+        // Sample quotes: replace them with real ones your clients agreed to share.
+        if (! Testimonial::exists()) {
+            $quotes = [
+                ['Dr. Sara Ali', 'Owner', 'Nile Dental Clinic', 'Patients now book online at night instead of calling us in the morning. The site paid for itself in the first month.', 5],
+                ['Ahmed Hassan', 'Founder', 'Delta Furniture', 'They understood how our cash-on-delivery orders work and built the dashboard around it. Clear communication from start to launch.', 5],
+                ['Mona Farouk', 'Director', 'Menofia Academy', 'Our students find courses and register in minutes, and we finally see all enrolments in one place.', 4],
+            ];
+            foreach ($quotes as $i => [$name, $role, $company, $quote, $rating]) {
+                Testimonial::create([
+                    'name' => $name, 'role' => $role, 'company' => $company, 'quote' => $quote,
+                    'rating' => $rating, 'is_published' => true, 'sort_order' => $i + 1,
+                ]);
+            }
+        }
+
+        if (! Client::exists()) {
+            foreach (['Nile Dental', 'Delta Furniture', 'Menofia Academy', 'Garage Park'] as $i => $name) {
+                Client::create(['name' => $name, 'is_published' => true, 'sort_order' => $i + 1]);
             }
         }
 
