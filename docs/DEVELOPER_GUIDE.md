@@ -43,8 +43,10 @@ php artisan serve               # http://127.0.0.1:8000
 | `APP_URL` | The site's address (used in emails, sitemap and links). |
 | `DB_*` | MySQL connection (`DB_DATABASE=rakiza_tech`). |
 | `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | The first Super Admin, created by `db:seed`. **Empty password → a random one is generated and printed once.** An existing account is never overwritten. |
-| `MAIL_*` | Email sending (password resets, contact notifications). Locally `MAIL_MAILER=log` writes emails to `storage/logs/laravel.log`. |
+| `MAIL_*` | Email sending (password resets, contact notifications). Locally `MAIL_MAILER=log` writes emails to the log in `storage/logs/`. |
 | `SESSION_DRIVER`, `CACHE_STORE` | `database` by default (tables exist). |
+| `LOG_STACK`, `LOG_DAILY_DAYS`, `LOG_LEVEL` | Logs: one file per day, kept 14 days (§13). |
+| `ALERT_EMAIL`, `ALERT_ON_ERRORS` | Who gets alert emails (failed backups, server errors) — §13. |
 
 ### Laragon
 
@@ -310,7 +312,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 | `Feature/SecurityHeadersTest` | security headers on pages and errors |
 | `Unit/SafeMarkdownTest` | Markdown sanitising |
 | `Unit/ImageOptimizerTest` | resizing, format choice, originals kept when it doesn't help |
-| `Unit/AlertsTest` | alert address, once-per-window throttling |
+| `Unit/AlertsTest` | alert address, once-per-window throttling, error emails (on/off, not for 404s) |
 
 Code style: `vendor/bin/pint`.
 
@@ -367,7 +369,14 @@ No queue worker is required; the cron line above is.
 
 ### Alerts
 
-`App\Support\Alerts::send($subject, $body)` emails `ALERT_EMAIL` (or the main email in *Settings*). The same alert is sent at most once per `ALERT_THROTTLE_MINUTES` (60). Used by the backup command. Sending never throws; a mail failure is only logged.
+`App\Support\Alerts::send($subject, $body)` emails `ALERT_EMAIL` (or the main email in *Settings*). The same alert is sent at most once per `ALERT_THROTTLE_MINUTES` (60). Sending never throws; a mail failure is only logged. It works even when the database is down if `ALERT_EMAIL` is set (recommended).
+
+- **Failed backups** → `BackupDatabase`.
+- **Server errors** → `bootstrap/app.php` registers `$exceptions->report(fn ($e) => Alerts::exception($e))`. Every error Laravel *reports* (a 500 page, a failed command) is emailed with the URL, user, file and line — once per error (class + file + line) per window. 404s, validation errors and expired pages are not reported, so they are never emailed. On by default only when `APP_ENV=production`; `ALERT_ON_ERRORS=true/false` overrides.
+
+### Logs
+
+`LOG_STACK=daily`: one file per day, `storage/logs/laravel-YYYY-MM-DD.log`, the newest `LOG_DAILY_DAYS` (14) kept — older ones are deleted automatically. On the live site set `LOG_LEVEL=warning`. (An existing `.env` with `LOG_STACK=single` keeps one growing `laravel.log` until you change it.)
 
 ### Security headers
 
@@ -388,7 +397,8 @@ No queue worker is required; the cron line above is.
 | A setting change does not show | It is cached until saved — `php artisan cache:clear` if you edited the `settings` table by hand. |
 | Permission changes in code have no effect | `php artisan db:seed --class=RolesAndPermissionsSeeder` and `php artisan permission:cache-reset`. |
 | "This page expired" (419) | The CSRF token/session expired: refresh. Check `SESSION_DOMAIN` / HTTPS settings in production. |
-| Emails not sent | Check `MAIL_*`; locally they are in `storage/logs/laravel.log`. Contact messages are saved regardless. |
+| Emails not sent | Check `MAIL_*`; locally they are in today's `storage/logs/laravel-YYYY-MM-DD.log`. Contact messages are saved regardless. |
+| An error alert email arrived | Open today's log in `storage/logs/`, search for the time in the email; the full error with its stack trace is there. |
 | Nobody can sign in | `php artisan rakiza:make-admin you@example.com` — creates/resets an active Super Admin and prints a new password. |
 | Changes in `.env` ignored in production | `php artisan optimize:clear` then `php artisan optimize` (config is cached). |
 

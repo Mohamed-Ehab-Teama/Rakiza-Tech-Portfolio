@@ -5,6 +5,8 @@ namespace Tests\Unit;
 use App\Support\Alerts;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -59,5 +61,37 @@ class AlertsTest extends TestCase
         $this->travel(61)->minutes();
         $this->assertTrue(Alerts::send('Error on /projects', 'again later'));
         $this->assertCount(3, $this->sent());
+    }
+
+    public function test_server_errors_are_emailed_once_when_switched_on(): void
+    {
+        config(['alerts.email' => 'ops@rakiza.example', 'alerts.errors' => true]);
+        Route::get('/boom', fn () => throw new RuntimeException('Database is on fire'));
+
+        $this->get('/boom')->assertStatus(500);
+        $this->get('/boom')->assertStatus(500);   // the same error again: no second email
+
+        $this->assertCount(1, $this->sent());
+        $email = $this->sent()->first()->getOriginalMessage();
+        $this->assertSame('['.config('app.name').'] Error on the website: RuntimeException', $email->getSubject());
+        $this->assertStringContainsString('Database is on fire', $email->getTextBody());
+        $this->assertStringContainsString('GET http://', $email->getTextBody());
+    }
+
+    public function test_errors_are_not_emailed_when_switched_off_or_not_reported(): void
+    {
+        config(['alerts.email' => 'ops@rakiza.example', 'alerts.errors' => false]);
+        Route::get('/boom', fn () => throw new RuntimeException('Quiet'));
+        $this->get('/boom')->assertStatus(500);
+
+        config(['alerts.errors' => true]);
+        $this->get('/no-such-page')->assertNotFound();   // 404s are not errors
+
+        $this->assertCount(0, $this->sent());
+    }
+
+    public function test_error_alerts_are_on_by_default_only_in_production(): void
+    {
+        $this->assertFalse((bool) config('alerts.errors'));   // tests run as APP_ENV=testing
     }
 }
