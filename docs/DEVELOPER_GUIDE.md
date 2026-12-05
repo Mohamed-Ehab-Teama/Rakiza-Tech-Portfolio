@@ -126,7 +126,7 @@ tests/Feature, tests/Unit
 
 1. `GET /` → `HomeController` loads **published** records, already ordered: services, featured projects, websites, skill categories with skills, numbers; plus data for the terminal.
 2. `home.blade.php` extends `layouts/site.blade.php` and includes the sections. **A section with nothing published is left out.**
-3. Texts, contact details and social links come from **settings** via `setting('key')`.
+3. Texts, contact details and social links come from **settings** via `setting('key')`. The About section's code card is built from `about_card_*` settings (file name, role, focus, stack lines — 3 per row, max 12 — comment) plus name / location / availability; empty values drop their line.
 4. In the browser, `public/js/main.js` boots every section module. JavaScript reads its data from the page rather than hard-coding it:
    - the wordmark words → `data-brand-words` on the logo,
    - the hero's typed phrases → `data-phrases` on `#hero-type`,
@@ -301,7 +301,7 @@ Tests use SQLite in memory (`phpunit.xml`), `RefreshDatabase`, fake storage/mail
 
 | File | Covers |
 |---|---|
-| `Feature/PublicSiteTest` | home page from the database, hidden drafts, settings-driven texts, project pages, safe Markdown, SEO tags, sitemap, robots |
+| `Feature/PublicSiteTest` | home page from the database, About code card from settings, hidden drafts, settings-driven texts, project pages, safe Markdown, SEO tags, sitemap, robots |
 | `Feature/ContactFormTest` | saving, validation, honeypot, no-JS redirect, rate limit, notification email, project details, service pre-select, WhatsApp buttons |
 | `Feature/SettingsAndModelsTest` | settings defaults/casting/cache, slugs, ordering, display helpers |
 | `Feature/Admin/AuthTest` | sign in/out, lockout, inactive users, password reset |

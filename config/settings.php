@@ -169,6 +169,33 @@ return [
                     'rules' => ['required', 'string', 'max:3000'],
                     'help' => 'Leave an empty line between paragraphs. **bold** and *italic* are allowed.',
                 ],
+                // The code card next to the About text (sections/about.blade.php).
+                // Name, location and "available" come from the General tab.
+                'about_card_file' => [
+                    'label' => 'About code card — file name', 'type' => 'text', 'default' => 'company.ts',
+                    'rules' => ['required', 'string', 'max:40'],
+                    'help' => 'Shown in the card\'s title bar, e.g. company.ts.',
+                ],
+                'about_card_role' => [
+                    'label' => 'About code card — role', 'type' => 'text', 'default' => 'Digital Solutions',
+                    'rules' => ['nullable', 'string', 'max:60'],
+                    'help' => 'The "role" line. Empty = the line is left out.',
+                ],
+                'about_card_focus' => [
+                    'label' => 'About code card — focus', 'type' => 'text', 'default' => 'websites · systems · apps',
+                    'rules' => ['nullable', 'string', 'max:60'],
+                    'help' => 'The "focus" line. Empty = the line is left out.',
+                ],
+                'about_card_stack' => [
+                    'label' => 'About code card — stack', 'type' => 'lines', 'default' => "PHP\nLaravel\nMySQL\nJavaScript\nLivewire",
+                    'rules' => ['nullable', 'string', 'max:500'],
+                    'help' => 'One technology per line (up to 12). Shown three per row. Empty = the stack list is left out.',
+                ],
+                'about_card_comment' => [
+                    'label' => 'About code card — comment', 'type' => 'text', 'default' => 'front to back, design to deploy',
+                    'rules' => ['nullable', 'string', 'max:60'],
+                    'help' => 'The grey "// …" line at the end. Empty = no comment.',
+                ],
                 'services_title' => [
                     'label' => 'Services — heading', 'type' => 'text', 'default' => 'What we build, end to end.',
                     'rules' => ['required', 'string', 'max:120'],

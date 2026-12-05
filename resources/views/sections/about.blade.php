@@ -34,7 +34,7 @@
                   <span class="term-dot term-dot--y"></span>
                   <span class="term-dot term-dot--g"></span>
                 </span>
-                <span class="term-title">company.ts</span>
+                <span class="term-title">{{ setting('about_card_file') }}</span>
               </div>
 
               @php($quoted = fn ($text) => '"'.$text.'"')
@@ -42,15 +42,25 @@
                 <ol class="about__lines mono" aria-hidden="true">
                   <li><span class="tok-key">const</span> <span class="tok-fn">company</span> <span class="tok-punc">=</span> <span class="tok-punc">{</span></li>
                   <li>  <span class="about__prop">name</span><span class="tok-punc">:</span> <span class="tok-str about__type" data-type="{{ $quoted(setting('site_name')) }}">{{ $quoted(setting('site_name')) }}</span><span class="tok-punc">,</span></li>
-                  <li>  <span class="about__prop">role</span><span class="tok-punc">:</span> <span class="tok-str about__type" data-type="&quot;Digital Solutions&quot;">"Digital Solutions"</span><span class="tok-punc">,</span></li>
-                  <li>  <span class="about__prop">focus</span><span class="tok-punc">:</span> <span class="tok-str about__type" data-type="&quot;websites · systems · apps&quot;">"websites · systems · apps"</span><span class="tok-punc">,</span></li>
-                  <li>  <span class="about__prop">stack</span><span class="tok-punc">:</span> <span class="tok-punc">[</span></li>
-                  <li>    <span class="tok-str">"PHP"</span><span class="tok-punc">,</span> <span class="tok-str">"Laravel"</span><span class="tok-punc">,</span> <span class="tok-str">"MySQL"</span><span class="tok-punc">,</span></li>
-                  <li>    <span class="tok-str">"JavaScript"</span><span class="tok-punc">,</span> <span class="tok-str">"Livewire"</span></li>
-                  <li>  <span class="tok-punc">]</span><span class="tok-punc">,</span></li>
+                  {{-- Role, focus, stack and comment: Settings → Home page texts → "About code card" --}}
+                  @if (setting('about_card_role'))
+                    <li>  <span class="about__prop">role</span><span class="tok-punc">:</span> <span class="tok-str about__type" data-type="{{ $quoted(setting('about_card_role')) }}">{{ $quoted(setting('about_card_role')) }}</span><span class="tok-punc">,</span></li>
+                  @endif
+                  @if (setting('about_card_focus'))
+                    <li>  <span class="about__prop">focus</span><span class="tok-punc">:</span> <span class="tok-str about__type" data-type="{{ $quoted(setting('about_card_focus')) }}">{{ $quoted(setting('about_card_focus')) }}</span><span class="tok-punc">,</span></li>
+                  @endif
+                  @if ($stack = array_slice(setting('about_card_stack'), 0, 12))
+                    <li>  <span class="about__prop">stack</span><span class="tok-punc">:</span> <span class="tok-punc">[</span></li>
+                    @foreach (array_chunk($stack, 3) as $row)
+                      <li>    @foreach ($row as $tech)<span class="tok-str">{{ $quoted($tech) }}</span>@if (! ($loop->parent->last && $loop->last))<span class="tok-punc">,</span>@endif @endforeach</li>
+                    @endforeach
+                    <li>  <span class="tok-punc">]</span><span class="tok-punc">,</span></li>
+                  @endif
                   <li>  <span class="about__prop">location</span><span class="tok-punc">:</span> <span class="tok-str about__type" data-type="{{ $quoted(setting('location') ?: 'Egypt') }}">{{ $quoted(setting('location') ?: 'Egypt') }}</span><span class="tok-punc">,</span></li>
                   <li>  <span class="about__prop">available</span><span class="tok-punc">:</span> <span class="tok-key">{{ setting('availability') ? 'true' : 'false' }}</span><span class="tok-punc">,</span></li>
-                  <li>  <span class="tok-com">// front to back, design to deploy</span></li>
+                  @if (setting('about_card_comment'))
+                    <li>  <span class="tok-com">// {{ setting('about_card_comment') }}</span></li>
+                  @endif
                   <li><span class="tok-punc">}</span></li>
                 </ol>
               </div>

@@ -241,4 +241,29 @@ class PublicSiteTest extends TestCase
             ->assertSee('Disallow: /admin')
             ->assertSee('Sitemap: '.route('sitemap'));
     }
+
+    public function test_the_about_code_card_comes_from_the_settings(): void
+    {
+        $this->get('/')->assertSee('company.ts')->assertSee('&quot;Livewire&quot;', false);   // the defaults
+
+        app(Settings::class)->set([
+            'about_card_file' => 'rakiza.php',
+            'about_card_role' => 'Software house',
+            'about_card_focus' => '',
+            'about_card_stack' => "Vue\nNode.js\n<b>Go</b>",
+            'about_card_comment' => 'built in Egypt',
+        ]);
+
+        $this->get('/')
+            ->assertSee('<span class="term-title">rakiza.php</span>', false)
+            ->assertSee('data-type="&quot;Software house&quot;"', false)
+            ->assertDontSee('<span class="about__prop">focus</span>', false)
+            ->assertSee('&quot;Node.js&quot;', false)
+            ->assertSee('&quot;&lt;b&gt;Go&lt;/b&gt;&quot;', false)   // typed text is escaped
+            ->assertDontSee('&quot;Livewire&quot;', false)
+            ->assertSee('// built in Egypt', false);
+
+        app(Settings::class)->set(['about_card_stack' => '', 'about_card_comment' => '']);
+        $this->get('/')->assertDontSee('<span class="about__prop">stack</span>', false)->assertDontSee('tok-com', false);
+    }
 }
